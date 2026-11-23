@@ -30,7 +30,13 @@ a = Analysis(
 # Qt's software OpenGL (20 MB) and its PDF engine only made the download and
 # every install heavier.
 _UNUSED = ('opengl32sw.dll', 'qt6pdf.dll', 'qpdf.dll')
-a.binaries = [b for b in a.binaries if not any(u in b[0].lower() for u in _UNUSED)]
+# Qt links to the Windows ICU APIs. A top-level copy discovered on PATH
+# can export a different ABI and shadow the system DLL at startup.
+_SYSTEM_ICU = {'icu.dll', 'icuin.dll', 'icuuc.dll'}
+a.binaries = [b for b in a.binaries
+              if not any(u in b[0].lower() for u in _UNUSED)
+              and b[0].lower() not in _SYSTEM_ICU
+              and not b[0].lower().startswith('icudt')]
 pyz = PYZ(a.pure)
 # Start-up splash: a one-file exe unpacks for seconds before Python runs;
 # this image is on screen from the first instant (main.py closes it).
@@ -41,8 +47,9 @@ exe = EXE(
     pyz,
     a.scripts,
     splash,
-    splash.binaries,
+    # Keep the application's DLL if the splash found another copy on PATH.
     a.binaries,
+    splash.binaries,
     a.datas,
     [],
     name='ModbusReader',
