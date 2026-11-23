@@ -47,7 +47,7 @@ If the app saves you time, you can support its development:
 ## Development
 
 The code is on [GitHub](https://github.com/Mercurrial/ModbusReader), Python
-3.10+ and PyQt6.
+3.12+ and PyQt6.
 
 ```bash
 git clone https://github.com/Mercurrial/ModbusReader.git

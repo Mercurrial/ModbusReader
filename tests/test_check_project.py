@@ -63,13 +63,13 @@ def test_a_good_project_with_wires_and_a_macro_passes(tmp_path):
 
 
 def test_external_project_checks_the_same_macros_as_the_app(tmp_path, monkeypatch):
+    from pathlib import Path
     from app import projects
     root = tmp_path / "Projects"
     monkeypatch.setattr(projects, "projects_dir", lambda: str(root))
     path = tmp_path / "plant.mbproj"
     os.rename(_project(tmp_path, []), path)
-    macros = root / "plant" / "macros"
-    macros.mkdir(parents=True)
+    macros = Path(projects.subfolder(str(path), projects.MACROS))
     (macros / "invalid.py").write_text("import os\n", encoding="utf-8")
     assert any("invalid.py" in e for e in _errors(check_project.check(str(path))))
 

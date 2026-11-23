@@ -10,7 +10,7 @@
 # from these pins. What the code relies on inside the libraries is listed and
 # tested in tests/test_library_contracts.py.
 #
-# Python 3.10+ (the code uses `X | None` unions); the releases use 3.12.
+# Python 3.12 or later, as required by NumPy; release builds use 3.12.
 # Install:  python -m pip install -r requirements.txt
 # For tests and builds: requirements-dev.txt
 

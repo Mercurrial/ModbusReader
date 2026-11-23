@@ -3,6 +3,7 @@ can be written, Documents/ModbusReader elsewhere; the demo's copy goes there
 once; the project dialogs open there."""
 import os
 import sys
+from pathlib import Path
 
 import pytest
 from PyQt6.QtWidgets import QApplication
@@ -115,14 +116,34 @@ def test_a_project_has_a_home_in_the_root(fresh, monkeypatch, tmp_path):
     # in a folder of its own name: that folder
     own = os.path.join(root, "pump", "pump.mbproj")
     assert projects.project_home(own) == os.path.join(root, "pump")
-    # loose in the root, or anywhere else: a folder by its name in the root
-    assert projects.project_home(os.path.join(root, "pump.mbproj")) == os.path.join(root, "pump")
-    assert projects.project_home(str(tmp_path / "work" / "boiler.mbproj"))         == os.path.join(root, "boiler")
+    # A loose file has distinct data even beside a project of the same name.
+    loose = projects.project_home(os.path.join(root, "pump.mbproj"))
+    assert os.path.dirname(loose) == os.path.join(root, ".project-data")
+    assert loose != projects.project_home(own)
     # no project: the root
     assert projects.project_home("") == root
     m = projects.subfolder(own, projects.MACROS)
     assert m == os.path.join(root, "pump", "macros") and os.path.isdir(m)
     assert projects.new_project_path('a/b:c') == os.path.join(root, "abc", "abc.mbproj")
+
+
+def test_same_named_loose_projects_keep_independent_data(fresh, monkeypatch, tmp_path):
+    monkeypatch.delattr(sys, "frozen", raising=False)
+    first = tmp_path / "site-a" / "pump.mbproj"
+    second = tmp_path / "site-b" / "pump.mbproj"
+    legacy = fresh / "pump" / "macros"
+    legacy.mkdir(parents=True)
+    old_script = legacy / "old.py"
+    old_script.write_text("legacy", encoding="utf-8")
+
+    first_macros = projects.subfolder(str(first), projects.MACROS)
+    assert first_macros != projects.subfolder(str(second), projects.MACROS)
+    assert projects.subfolder(str(first), projects.RESULTS) != projects.subfolder(
+        str(second), projects.RESULTS)
+    monkeypatch.chdir(tmp_path)
+    assert projects.subfolder(os.path.join("site-a", "pump.mbproj"), projects.MACROS) == first_macros
+    assert os.listdir(first_macros) == []
+    assert old_script.read_text(encoding="utf-8") == "legacy"
 
 
 def test_opening_a_project_makes_its_folders_and_the_macros_use_them(monkeypatch, tmp_path):
@@ -135,7 +156,8 @@ def test_opening_a_project_makes_its_folders_and_the_macros_use_them(monkeypatch
         elsewhere = tmp_path / "work" / "boiler.mbproj"
         elsewhere.parent.mkdir()
         w._set_project(str(elsewhere), "boiler")
-        home = folder / "boiler"
+        home = Path(projects.project_home(str(elsewhere)))
+        assert home.parent == folder / ".project-data"
         assert (home / "macros").is_dir() and (home / "results").is_dir()
         assert not (elsewhere.parent / "macros").exists()     # the project stays put
 

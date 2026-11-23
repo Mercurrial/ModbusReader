@@ -28,6 +28,7 @@ import datetime
 import os
 import re
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -35,7 +36,7 @@ sys.path.insert(0, ROOT)
 REPO_URL = "https://github.com/Mercurrial/ModbusReader"
 UNRELEASED = "Не выпущено"
 # All built by CI for the tag (.github/workflows/build.yml) — the Windows
-# files signed there, which a local build cannot be — and downloaded with
+# files signed there when SignPath is configured — and downloaded with
 # "gh run download <run> -D dist/ci -n windows -n linux -n macos":
 ASSETS = ("dist/ci/windows/ModbusReader-Setup.exe",
           "dist/ci/windows/ModbusReader.exe",
@@ -67,19 +68,31 @@ def _sub_once(pattern: str, repl: str, text: str, what: str) -> str:
 
 
 def _write(path: str, text: str):
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                         dir=os.path.dirname(path), delete=False) as f:
+            tmp = f.name
+            f.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        if tmp is not None and os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
 
 
 def apply(version: str, date: str, root: str = ROOT):
-    p = os.path.join(root, "app", "version.py")
-    s = open(p, encoding="utf-8").read()
-    s = _sub_once(r'^APP_VERSION = ".*"$', f'APP_VERSION = "{version}"', s, "APP_VERSION")
-    s = _sub_once(r'^RELEASE_DATE = ".*"$', f'RELEASE_DATE = "{date}"', s, "RELEASE_DATE")
-    _write(p, s)
+    version_path = os.path.join(root, "app", "version.py")
+    with open(version_path, encoding="utf-8") as f:
+        version_text = f.read()
+    version_text = _sub_once(r'^APP_VERSION = ".*"$', f'APP_VERSION = "{version}"',
+                             version_text, "APP_VERSION")
+    version_text = _sub_once(r'^RELEASE_DATE = ".*"$', f'RELEASE_DATE = "{date}"',
+                             version_text, "RELEASE_DATE")
 
-    p = os.path.join(root, "CHANGELOG.md")
-    s = open(p, encoding="utf-8").read()
+    changelog_path = os.path.join(root, "CHANGELOG.md")
+    with open(changelog_path, encoding="utf-8") as f:
+        s = f.read()
     head = re.compile(r"^## \[(?:" + re.escape(UNRELEASED) + "|" + re.escape(version)
                       + r")\](?: — \d{4}-\d{2}-\d{2})?[ \t]*$", re.M)
     if not head.search(s):
@@ -100,15 +113,20 @@ def apply(version: str, date: str, root: str = ROOT):
     # "[Не выпущено]" compares against the newest tag from now on.
     s = re.sub(r"^\[" + re.escape(UNRELEASED) + r"\]: .*$",
                f"[{UNRELEASED}]: {REPO_URL}/compare/v{version}...HEAD", s, flags=re.M)
-    _write(p, s)
 
     # The README shows the version through a release badge; an explicit
     # «Версия **X**» line, if one is ever added back, is kept in step.
-    p = os.path.join(root, "README.md")
-    s = open(p, encoding="utf-8").read()
-    new = re.sub(r"Версия \*\*[^*]+\*\*", f"Версия **{version}**", s, count=1)
-    if new != s:
-        _write(p, new)
+    readme_path = os.path.join(root, "README.md")
+    with open(readme_path, encoding="utf-8") as f:
+        readme = f.read()
+    new_readme = re.sub(r"Версия \*\*[^*]+\*\*", f"Версия **{version}**", readme, count=1)
+
+    # Prepare all changes before writing. If a write fails, a retry can
+    # reuse the release heading and still select the same version.
+    _write(changelog_path, s)
+    if new_readme != readme:
+        _write(readme_path, new_readme)
+    _write(version_path, version_text)
 
 
 def main():
@@ -127,11 +145,10 @@ def main():
     print(f"ModbusReader {version} ({today.isoformat()}) written to app/version.py "
           "and CHANGELOG.md. Next:")
     print("  python -m pytest")
-    print(f'  git commit -am "release: {version}"')
+    print(f'  git commit -m "release: {version}" -- app/version.py CHANGELOG.md README.md')
     print(f'  git tag -a v{version} -m "ModbusReader {version}"')
     print(f"  git push origin main v{version}")
-    print("  (the tag starts the builds: Actions → build; the Windows one waits")
-    print("   until both of its signing requests are approved on app.signpath.io)")
+    print("  The tag starts Actions → build. If SignPath is configured, approve both requests.")
     print("  gh run download <build run of the tag> -D dist/ci -n windows -n linux -n macos")
     # ONE release: replace its files, THEN move it to the new tag. In that
     # order a copy never sees the new number next to the old build (it would

@@ -6,7 +6,7 @@
   <a href="https://github.com/Mercurrial/ModbusReader/releases/latest"><img src="https://img.shields.io/github/v/release/Mercurrial/ModbusReader?style=flat-square&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=e8577f" alt="Последняя версия"></a>
   <a href="https://github.com/Mercurrial/ModbusReader/releases"><img src="https://img.shields.io/github/downloads/Mercurrial/ModbusReader/total?style=flat-square&label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9&color=3b82f6" alt="Скачивания"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 | 11">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0-16a34a?style=flat-square" alt="Лицензия GPL-3.0"></a>
 </p>
 
@@ -267,7 +267,7 @@ xattr -dr com.apple.quarantine /Applications/ModbusReader.app
 <details>
 <summary><b>Запуск из исходников</b></summary>
 
-Нужен **Python 3.10+** (разработка ведётся на 3.12).
+Нужен **Python 3.12 или новее**.
 
 ```bash
 python -m venv .venv
