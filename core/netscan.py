@@ -20,6 +20,7 @@ to" line) and the range of the local /24 subnet to suggest for a scan.
 """
 import ipaddress
 import socket
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -59,11 +60,17 @@ def local_ipv4() -> list:
             found.append(s.getsockname()[0])
     except OSError:
         pass
-    try:
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            found.append(info[4][0])
-    except OSError:
-        pass
+    if sys.platform == "darwin":
+        # Resolving the Mac's own hostname can block the GUI for 35 seconds
+        # per lookup at startup. Read the assigned addresses without DNS.
+        from PyQt6.QtNetwork import QNetworkInterface
+        found.extend(a.toString() for a in QNetworkInterface.allAddresses())
+    else:
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                found.append(info[4][0])
+        except OSError:
+            pass
     out = []
     for ip in found:
         try:

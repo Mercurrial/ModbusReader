@@ -149,6 +149,21 @@ def test_hosts_between():
     assert netscan.subnet_range("192.168.7.42") == ("192.168.7.1", "192.168.7.254")
 
 
+def test_macos_startup_does_not_wait_for_hostname_resolution(monkeypatch):
+    from PyQt6.QtNetwork import QHostAddress, QNetworkInterface
+
+    def offline(*args):
+        raise OSError("no default route")
+
+    monkeypatch.setattr(netscan.sys, "platform", "darwin")
+    monkeypatch.setattr(socket, "socket", offline)
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *args: pytest.fail("DNS at startup"))
+    monkeypatch.setattr(QNetworkInterface, "allAddresses", lambda: [
+        QHostAddress(ip) for ip in ("::1", "127.0.0.1", "169.254.1.1",
+                                   "192.0.2.10", "192.0.2.10")])
+    assert netscan.local_ipv4() == ["192.0.2.10"]
+
+
 def test_real_lans_are_preferred_over_virtual_adapters():
     order = sorted(["192.168.56.1", "172.19.0.1", "10.1.2.3", "192.168.1.5"],
                    key=netscan._lan_rank)
