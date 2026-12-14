@@ -1,14 +1,29 @@
 ---
 seo_title: ModbusReader code signing policy
-description: How the Windows builds of ModbusReader are signed — free code signing by SignPath.io, certificate by SignPath Foundation. What is signed, who approves releases, how to check a signature and what the app sends over the network.
+description: How to verify the SHA-256 of a Windows download and how release signing will work once SignPath is enabled.
 ---
 
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/),
-certificate by [SignPath Foundation](https://signpath.org/).
+**The Windows files in 26.11.0 are unsigned.** SignPath is pending.
+Windows may show an unknown publisher.
 
-## What is signed
+## Verify a download
+
+Download the file from [GitHub Releases](https://github.com/Mercurrial/ModbusReader/releases/latest).
+In the download folder, run this PowerShell command with the name of the file you downloaded.
+
+```powershell
+Get-FileHash .\ModbusReader-Setup.exe -Algorithm SHA256
+```
+
+Compare the hash with the SHA-256 shown beside that file on GitHub.
+If they differ, do not run the file. The hash checks file integrity only.
+
+## Planned signing with SignPath
+
+The following policy applies once [SignPath.io](https://about.signpath.io/)
+and [SignPath Foundation](https://signpath.org/) enable signing for this project.
 
 The Windows files of a release on the
 [Releases](https://github.com/Mercurrial/ModbusReader/releases/latest) page:
@@ -54,7 +69,7 @@ Changes from other contributors (pull requests) get into the code only after
 a reviewer has checked them. Everyone listed above uses two-factor
 authentication on GitHub and on SignPath.
 
-## How to check a signature
+## How to check a signed release
 
 Right-click the file → **Properties → Digital Signatures**. The list should
 show a signature by **SignPath Foundation**, and **Details** should say "This

@@ -1,14 +1,29 @@
 ---
 seo_title: Политика подписи кода ModbusReader
-description: Как подписываются сборки ModbusReader для Windows — бесплатная подпись SignPath.io, сертификат SignPath Foundation. Что подписывается, кто утверждает выпуски, как проверить подпись и какие данные программа передаёт по сети.
+description: Как сверить SHA-256 файла для Windows и как будет работать подпись выпусков после подключения SignPath.
 ---
 
 # Политика подписи кода
 
-Бесплатная подпись кода предоставлена [SignPath.io](https://about.signpath.io/),
-сертификат — [SignPath Foundation](https://signpath.org/).
+**Файлы для Windows в версии 26.11.0 выпущены без цифровой подписи.**
+SignPath пока не подключён. Windows может показать неизвестного издателя.
 
-## Что подписывается
+## Как проверить скачанный файл
+
+Скачайте файл со страницы [выпусков на GitHub](https://github.com/Mercurrial/ModbusReader/releases/latest).
+В папке загрузки выполните команду PowerShell, подставив имя скачанного файла.
+
+```powershell
+Get-FileHash .\ModbusReader-Setup.exe -Algorithm SHA256
+```
+
+Сравните результат с SHA-256 рядом с этим файлом на GitHub.
+Если значения различаются, не запускайте файл. Так можно проверить целостность файла.
+
+## Планируемая подпись через SignPath
+
+Правила ниже начнут действовать после подключения проекта к
+[SignPath.io](https://about.signpath.io/) и [SignPath Foundation](https://signpath.org/).
 
 Файлы выпуска для Windows со страницы
 [Releases](https://github.com/Mercurrial/ModbusReader/releases/latest):
@@ -51,7 +66,7 @@ description: Как подписываются сборки ModbusReader для 
 проверки рецензентом. У всех, кто указан в таблице, включена двухфакторная
 аутентификация на GitHub и в SignPath.
 
-## Как проверить подпись
+## Как проверить подпись после подключения SignPath
 
 Щёлкните файл правой кнопкой мыши → **«Свойства» → «Цифровые подписи»**.
 В списке должна быть подпись **SignPath Foundation**, а кнопка

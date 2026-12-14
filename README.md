@@ -309,7 +309,7 @@ exe берутся из `app/version.py`; иконка и заставка — `
 
 Локальная сборка — для проверки. Файлы выпуска собирает GitHub Actions
 (`.github/workflows/build.yml`): тесты, сборка в два этапа (`--only programs`,
-затем `--only installer`), подпись через SignPath после каждого этапа, пробная
+затем `--only installer`), при наличии SignPath — подпись после каждого этапа, пробная
 установка и запуск. Настройка подписи — [installer/signpath/](installer/signpath/README.md).
 </details>
 
@@ -398,11 +398,9 @@ ModbusReader бесплатен и таким останется. Если пр�
 
 ## Подпись кода
 
-Бесплатная подпись кода предоставлена [SignPath.io](https://about.signpath.io/),
-сертификат — [SignPath Foundation](https://signpath.org/). Файлы для Windows
-собирает GitHub Actions из исходного кода выпуска; что подписывается, кто
-утверждает выпуски и какие данные программа передаёт по сети — в
-[политике подписи кода](https://modbusreader.ru/code-signing/).
+Файлы для Windows собирает GitHub Actions. В версии 26.11.0 они
+**без цифровой подписи**. [Как сверить SHA-256 и как будет работать подпись
+через SignPath](https://modbusreader.ru/code-signing/).
 
 ## Лицензия
 
