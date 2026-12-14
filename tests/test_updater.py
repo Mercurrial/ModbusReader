@@ -738,6 +738,20 @@ def test_project_site_dates_pages_by_their_last_commit(tmp_path):
     assert hooks.git_dates(str(tmp_path)) == {}       # not a repository
 
 
+def test_project_site_keeps_compressed_sitemap_in_sync(tmp_path):
+    import gzip
+    from tools.mkdocs_hooks import _sitemap_without_changefreq
+
+    xml = tmp_path / "sitemap.xml"
+    archive = tmp_path / "sitemap.xml.gz"
+    data = b"<urlset>\n<url><loc>https://modbusreader.ru/</loc>\n<changefreq>daily</changefreq></url>\n</urlset>"
+    xml.write_bytes(data)
+    archive.write_bytes(gzip.compress(data))
+    _sitemap_without_changefreq(str(tmp_path))
+    assert b"changefreq" not in xml.read_bytes()
+    assert gzip.decompress(archive.read_bytes()) == xml.read_bytes()
+
+
 def test_project_site_faq_blocks_become_plain_questions_and_answers():
     """`??? question` blocks feed the page's schema.org FAQPage: the answer
     as plain text, links reduced to their words."""
