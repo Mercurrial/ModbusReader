@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus CRC16 — calculation algorithm, polynomial 0xA001, code in C, Python and JavaScript
-description: How the Modbus RTU CRC-16 is calculated — polynomial 0x8005 (0xA001), initial value 0xFFFF, byte order in the frame. A step-by-step example, tested code in C (bitwise and table-driven), Python and JavaScript, and checking a received frame.
+description: Compute Modbus RTU CRC16 with polynomial 0xA001 and initial value 0xFFFF. Follow a worked example, compare C, Python and JavaScript and verify the checksum byte order.
 ---
 
 # Modbus CRC-16

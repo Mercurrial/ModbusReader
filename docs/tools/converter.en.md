@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus FLOAT and INT32 to registers converter — ABCD, CDAB, BADC, DCBA
-description: Online Modbus value converter — FLOAT, DOUBLE, INT32, UINT32, INT16, INT64 to 16-bit registers and back in every byte order — ABCD (big-endian), CDAB (word swap), BADC (byte swap), DCBA (little-endian).
+description: Convert FLOAT, DOUBLE and integers to Modbus registers and back. Compare ABCD, CDAB, BADC and DCBA layouts and inspect IEEE 754 sign, exponent and fraction bits.
 ---
 
 # FLOAT and INT32 ↔ registers converter
@@ -9,7 +9,7 @@ Devices send 32- and 64-bit values as several 16-bit registers, and vendors
 order the bytes differently. The converter shows a value **in all four
 orders at once** — an easy way to see how your device lays out its bytes.
 
-<div class="mbt ym-hide-content" markdown>
+<div class="mbt ym-hide-content">
 <label for="mbt-val-type">Type</label>
 <select id="mbt-val-type" class="mbt-input">
 <option value="FLOAT" selected>FLOAT (32-bit IEEE-754)</option>
@@ -29,16 +29,28 @@ orders at once** — an easy way to see how your device lays out its bytes.
 <label for="mbt-reg-in">Registers → value</label>
 <div class="mbt-row">
 <input id="mbt-reg-in" class="mbt-input" type="text" value="41C4 CCCD" spellcheck="false" autocomplete="off">
-<select id="mbt-reg-fmt" class="mbt-input mbt-narrow">
+<select aria-label="Number format" id="mbt-reg-fmt" class="mbt-input mbt-narrow">
 <option value="hex" selected>hex</option>
 <option value="dec">dec</option>
 </select>
 </div>
 <div id="mbt-reg-out" class="mbt-out"></div>
+<div id="mbt-ieee" hidden>
+<label for="mbt-ieee-order">IEEE 754 · register byte order</label>
+<select id="mbt-ieee-order" class="mbt-input">
+<option value="ABCD">ABCD</option>
+<option value="CDAB">CDAB</option>
+<option value="BADC">BADC</option>
+<option value="DCBA">DCBA</option>
+</select>
+<div id="mbt-ieee-out" class="mbt-out" aria-live="polite"></div>
+</div>
 </div>
 
 Enter the registers in the order they came from the device: the lower
 address first.
+
+For FLOAT and DOUBLE, select the byte order under IEEE 754. For a normal number the first bit gives the sign. Subtract 127 or 1023 respectively from the stored exponent to obtain the power of two. The implicit leading bit is one for normal numbers and zero for subnormals. [Temperature lab](../examples/lab.md#float).
 
 ## What ABCD, CDAB, BADC and DCBA mean
 

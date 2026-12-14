@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus TCP — port 502, the MBAP header, Unit ID and how it differs from Modbus RTU
-description: Modbus TCP in plain words — port 502, the MBAP header (transaction ID, length, Unit ID), what the Unit ID is for and which one to use, how TCP differs from RTU, a real packet decoded and the usual connection errors.
+description: Understand Modbus TCP port 502, the MBAP header and Unit ID. Decode a real packet, compare RTU, UDP and Modbus Security and troubleshoot connection problems.
 ---
 
 # Modbus TCP
@@ -27,6 +27,26 @@ connection.
 - The secure variant, **Modbus/TCP Security** (TLS), uses port **802**.
 - On Linux and macOS programs without admin rights cannot listen on ports
   below 1024, so simulators often use **1502**.
+
+## Modbus UDP and Modbus/TCP Security { #variants }
+
+Check the transport in the device manual before choosing a port.
+
+| Mode | Exchange | What to verify |
+|---|---|---|
+| Modbus TCP | TCP connection, MBAP header and PDU, normally port 502 | Unit ID and MBAP length |
+| Modbus UDP | Individual datagrams, format depends on the device | UDP support, port, framing and retry policy |
+| Modbus/TCP Security | Modbus TCP within TLS on port 802 | TLS support, client and server certificates, trusted issuers |
+
+The [Hitachi HX-RIO3 manual, `8.1.2](https://www.hitachi-da.com/files/pdfs/produkte/SPS/HX-RIO3/RIO3-MBT_User%20Manual_REV1.05.pdf#page=30)
+describes MBAP for TCP and UDP. A transparent serial gateway may instead
+carry a complete RTU frame. Confirm the format at both ends. With UDP a
+lost reply leaves the result of a write uncertain. Verify the resulting
+state before retrying.
+
+[Modbus Security](https://www.modbus.org/modbus-specifications) uses TLS
+and X.509 certificates. Selecting port 802 alone cannot enable TLS.
+A secure session authenticates peers before the Modbus exchange begins.
 
 ## The frame: MBAP header + PDU
 

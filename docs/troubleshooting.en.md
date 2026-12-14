@@ -27,6 +27,8 @@ noise, wrong parity, a second master on the line. See
 
 ## Exception 02 — illegal data address
 
+[Diagnose exception 02](modbus/exceptions/02-illegal-data-address.md) · [All exception codes](modbus/exceptions/index.md)
+
 The device is on the line but has no such register:
 
 - the address is **off by one** — the datasheet counts from 1 or uses 40001;

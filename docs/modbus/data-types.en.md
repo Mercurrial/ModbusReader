@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus data types and byte order — FLOAT, LONG, ABCD, CDAB, BADC
-description: How Modbus devices store FLOAT, INT32, UINT32, INT64, DOUBLE, BCD and strings in 16-bit registers, what ABCD, BADC, CDAB and DCBA byte orders (word swap, byte swap) mean, how to find the right one when values look wrong, and how scaling and enumerations work.
+description: Decode FLOAT and DOUBLE values from Modbus registers, choose ABCD, BADC, CDAB or DCBA byte order and interpret strings, packed BCD, bit fields and scaling.
 ---
 
 # Data types and byte order
@@ -97,6 +97,34 @@ Faster: paste the raw registers into the [online converter](../tools/converter.m
 The raw register words are visible in the transaction log at the bottom of
 the window: click the green dot next to a register to see that register's
 frames in the log.
+
+## Strings, packed BCD and bit fields { #encoding }
+
+The register map defines the encoding. The same 16 bits can have several meanings.
+
+| Raw words | Interpretation | Result |
+|---|---|---|
+| `4142 4300` | ASCII, high byte first, NUL terminator | ABC |
+| `1234` | Unsigned packed BCD, one digit per nibble | 1234 decimal |
+| `1234` | Unsigned binary integer | 4660 decimal |
+| `0005` | Flags numbered from bit 0 | Bits 0 and 2 set |
+
+For text, check the encoding, word order, field length and padding. In unsigned
+packed BCD a nibble A–F indicates invalid input. A vendor may reserve a
+separate sign nibble. Test a flag with `(word >> n) & 1`. For a three-bit
+field starting at bit 4 use `(word >> 4) & 7`.
+
+## IEEE 754 in registers { #ieee }
+
+A FLOAT uses one sign bit, eight exponent bits and 23 fraction bits.
+For a normal value compute `(-1)^sign × (1 + fraction / 2^23) × 2^(exponent - 127)`.
+For DOUBLE use 11 exponent bits, 52 fraction bits and bias 1023.
+An all-zero exponent represents zero or a subnormal value. An all-one
+exponent represents infinity if the fraction is zero and NaN otherwise.
+
+[Inspect 41C4 CCCD](../tools/converter.md?example=temperature) in ABCD order.
+Exponent `10000011` is 131, so the power is 4. The value falls between
+16 and 32. Compare it with the [temperature lab](../examples/lab.md#float).
 
 ## 64-bit values
 

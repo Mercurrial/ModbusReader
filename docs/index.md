@@ -1,6 +1,6 @@
 ---
 seo_title: ModbusReader — бесплатная программа для Modbus RTU и Modbus TCP
-description: Бесплатная программа для наладки и опроса приборов по Modbus RTU (RS-485) и Modbus TCP — карта регистров, графики, дашборд, сканер, сниффер, макросы на Python и эмулятор Modbus Slave. Гайды, примеры и основы протокола.
+description: Бесплатная программа Modbus RTU и TCP для Windows, Linux и macOS. Опрос регистров, графики, сканер, сниффер, эмулятор, макросы и справочник с онлайн-инструментами.
 hide:
   - navigation
   - toc
@@ -16,6 +16,7 @@ hide:
 
 [:material-download: Скачать для Windows](https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-Setup.exe){ #mr-download .md-button .md-button--primary data-linux-href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-x86_64.AppImage" data-linux-label="Скачать для Linux" data-mac-href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-macOS-arm64.zip" data-mac-label="Скачать для macOS" data-mobile-href="install/" data-mobile-label="Как установить на компьютер" }
 [:material-rocket-launch: Быстрый старт](quickstart.md){ .md-button }
+[:material-book-open-page-variant: Изучить Modbus](modbus/index.md){ .md-button }
 [:fontawesome-brands-github: GitHub](https://github.com/Mercurrial/ModbusReader){ .md-button }
 
 <p class="mr-note">Другие системы: <a href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-Setup.exe">Windows 10/11</a> · <a href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-x86_64.AppImage">Linux (AppImage)</a> · <a href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-macOS-arm64.zip">macOS (Apple Silicon)</a> · <a href="install/">как установить</a><br>
@@ -171,7 +172,22 @@ hide:
 
     Нотация Modicon и адрес протокола с нуля.
 
+-   :material-code-braces:{ .lg .middle } [**Конструктор кадров RTU**](tools/builder.md)
+
+    Запросы для восьми функций чтения и записи.
+
+-   :material-format-letter-case:{ .lg .middle } [**Калькулятор LRC**](tools/lrc.md)
+
+    Контрольная сумма и проверка строки Modbus ASCII.
+
+-   :material-timer-outline:{ .lg .middle } [**Время опроса RTU**](tools/timing.md)
+
+    Паузы между кадрами и число опросов в секунду.
+
 </div>
+
+[Пройти три упражнения без прибора](examples/lab.md){ .md-button }
+
 
 ## Почему ModbusReader
 

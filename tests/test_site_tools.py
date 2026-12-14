@@ -106,3 +106,62 @@ def test_frame_decoder_tells_rtu_from_modbus_tcp():
     assert k2 == "tcp" and f2["registers"] == "41C4 CCCD" and f2["kind"] == "response"
     assert k3 == "rtu" and f3["slave"] == "1"
     assert k4 == "raw" and f4["count"] == "2"
+
+
+@pytest.mark.parametrize("fc, data, expected", [
+    (1, "9", "01 01 00 00 00 09"),
+    (2, "2000", "01 02 00 00 07 D0"),
+    (3, "2", "01 03 00 00 00 02"),
+    (4, "125", "01 04 00 00 00 7D"),
+    (5, "1", "01 05 00 00 FF 00"),
+    (6, "FF00", "01 06 00 00 FF 00"),
+    (15, "101100011", "01 0F 00 00 00 09 02 8D 01"),
+    (16, "41C4 CCCD", "01 10 00 00 00 02 04 41 C4 CC CD"),
+])
+def test_request_builder(fc, data, expected):
+    frame = _js("return T.withCrc(T.request(1, D[0], 0, D[1]));", [fc, data])
+    body = bytes.fromhex(expected)
+    assert bytes(frame) == body + crc16(body).to_bytes(2, "little")
+
+
+def test_request_builder_limits():
+    cases = [[0, 3, 0, 2], [248, 3, 0, 2], [1, 3, 65535, 2], [1, 4, 0, 126],
+             [1, 2, 0, 2001], [1, 1, 0, 0], [1, 5, 0, "11"], [1, 6, 0, "10000"],
+             [1, 15, 0, "1" * 1969], [1, 16, 0, "0 " * 124], [1, 17, 0, 1]]
+    assert _js("return D.map(args => T.request(...args));", cases) == [None] * len(cases)
+
+
+def test_lrc_and_serial_timing():
+    inputs = ["01 03 00 00 00 02", ":010300000002FA\r\n", ":010300000002FB",
+              ":01", ":0Z00FF", "FF 01"]
+    raw, ok, bad, short, malformed, wrap = _js("return D.map(T.asciiFrame);", inputs)
+    assert raw == {"frame": ":010300000002FA\r\n", "lrc": 250, "received": None}
+    assert ok["received"] == ok["lrc"] == 250
+    assert bad["received"] == 251 and bad["frame"] == raw["frame"]
+    assert short is malformed is None and wrap["lrc"] == 0
+    slow, high, invalid = _js("return D.map(v => T.timing(v, 11, 8, 9, 2));", [19200, 38400, 0])
+    assert slow["t15"] == pytest.approx(1.5 * 11000 / 19200)
+    assert slow["cycle"] == pytest.approx(24 * 11000 / 19200 + 2)
+    assert high["t15"] == .75 and high["t35"] == 1.75
+    assert high["cycle"] == pytest.approx(17 * 11000 / 38400 + 3.5 + 2)
+    assert invalid is None
+
+
+def test_ieee_fields_preserve_signed_zero_and_nan():
+    fields = _js("return D.map(args => T.ieee(...args));", [
+        [[0x41C4, 0xCCCD], "ABCD"], [[0xCCCD, 0x41C4], "CDAB"],
+        [[0x8000, 0], "ABCD"], [[0x7FF8, 0, 0, 1], "ABCD"], [[0, 1], "ABCD"]])
+    assert fields[0] == fields[1]
+    assert fields[0]["power"] == 4 and len(fields[0]["fraction"]) == 23
+    assert fields[2]["sign"] == "1" and fields[2]["special"] == "0"
+    assert fields[3]["special"] == "NaN" and fields[3]["fraction"].endswith("1")
+    assert fields[4]["special"] == "subnormal"
+
+
+def test_address_input_can_disambiguate_offset_and_reference():
+    cases = [["00001", "auto"], ["40001", "auto"], ["40001", "offset"],
+             ["30001", "ref"], ["40000", "ref"], ["10h", "offset"]]
+    assert _js("return D.map(([s,m]) => T.address(s,m,'holding'));", cases) == [
+        {"table": "coil", "offset": 0}, {"table": "holding", "offset": 0},
+        {"table": "holding", "offset": 40001}, {"table": "input", "offset": 0},
+        None, {"table": "holding", "offset": 16}]

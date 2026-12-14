@@ -1,20 +1,23 @@
 ---
 seo_title: Modbus address converter 40001 ↔ 0x0000 online — holding, input, coils
-description: Online Modbus register address converter — Modicon 40001, 30001, 10001 notation to the zero-based protocol address and back, hex and decimal, one-based number, read and write functions for every table.
+description: Convert Modicon references such as 40001, 30001 and 10001 to zero-based offsets and back. Check hex, decimal and the read and write functions for each table.
 ---
 
 # Addresses 40001 ↔ 0x0000
 
-Type an address the way the device datasheet writes it — `40001`, `30010`,
-`0x0010`, `10h` or `16`. A five-digit address from 10001 up, or a six-digit
-one, is read as Modicon notation by itself. Anything else — `16`, `0x10`,
-`10h` — is the zero-based protocol address; pick its table.
+Select **Modicon** for a reference such as `00001`, `30001` or `40001`. Select **Offset** for a zero-based address such as `40001` in decimal or `0x0010` in hex and choose the table. Auto mode treats valid five- and six-digit references as Modicon.
 
-<div class="mbt ym-hide-content" markdown>
+<div class="mbt ym-hide-content">
+<label for="mbt-addr-mode">Address format</label>
+<select id="mbt-addr-mode" class="mbt-input">
+<option value="auto">Auto</option>
+<option value="ref">Modicon</option>
+<option value="offset">Offset</option>
+</select>
 <label for="mbt-addr-in">Address</label>
 <div class="mbt-row">
 <input id="mbt-addr-in" class="mbt-input" type="text" value="40001" spellcheck="false" autocomplete="off">
-<select id="mbt-addr-table" class="mbt-input mbt-narrow">
+<select aria-label="Table" id="mbt-addr-table" class="mbt-input mbt-narrow">
 <option value="holding" selected>Holding (4x)</option>
 <option value="input">Input (3x)</option>
 <option value="coil">Coils (0x)</option>
@@ -23,6 +26,8 @@ one, is read as Modicon notation by itself. Anything else — `16`, `0x10`,
 </div>
 <div id="mbt-addr-out" class="mbt-out"></div>
 </div>
+
+[Read two registers in the lab](../examples/lab.md#read) · [Build a request](builder.md)
 
 ## Why 40001 is address 0
 

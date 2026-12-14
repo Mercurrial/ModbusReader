@@ -350,3 +350,36 @@ def _recv_exact(sock, n, timeout=2.0):
             break
         buf += chunk
     return buf
+
+
+def test_site_lab_project_on_loopback(monkeypatch):
+    """The downloadable project must reproduce the published TCP packets."""
+    from pathlib import Path
+    from core import datatypes, formats
+
+    path = Path(__file__).resolve().parents[1] / "docs" / "examples" / "lab.mbproj"
+    project = formats.load_project(str(path))
+    conn = project["connection"]
+    assert (conn["host"], conn["tcp_port"], conn["slave_id"]) == (HOST, 1502, 1)
+    monkeypatch.setattr(datatypes, "_ORDERS", datatypes.get_orders())
+    datatypes.configure_orders(conn)
+    store = sc.SlaveStore.from_registers(project["profile"]["registers"])
+    for delay in (0, 1500):
+        srv = _start(store=store, sid=1, delay_ms=delay)
+        try:
+            with socket.create_connection((HOST, srv.port), timeout=2) as client:
+                client.settimeout(conn["timeout"] / 1000)
+                for count, reply in [(3, "00 01 00 00 00 03 01 83 02"),
+                                     (2, "00 01 00 00 00 07 01 03 04 41 C4 CC CD")]:
+                    if delay and count == 3:
+                        continue
+                    client.sendall(bytes.fromhex("00 01 00 00 00 06 01 03 00 00 00") + bytes([count]))
+                    if delay:
+                        with pytest.raises(socket.timeout):
+                            client.recv(1)
+                        client.settimeout(3)
+                    expected = bytes.fromhex(reply)
+                    with client.makefile("rb") as stream:
+                        assert stream.read(len(expected)) == expected
+        finally:
+            _stop(srv)

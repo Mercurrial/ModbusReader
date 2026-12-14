@@ -17,6 +17,7 @@ the page and in its schema.org data — is its last commit, not the build day
 change daily is one search engines learn to ignore). CI checks out the full
 history for this (docs.yml → fetch-depth: 0).
 """
+import gzip
 import hashlib
 import json
 import os
@@ -192,8 +193,13 @@ def _sitemap_without_changefreq(site_dir: str) -> None:
     xml = open(path, encoding="utf-8").read()
     new = re.sub(r"\s*<changefreq>[^<]*</changefreq>", "", xml)
     if new != xml:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(new)
+        data = new.encode("utf-8")
+        with open(path, "wb") as f:
+            f.write(data)
+        # MkDocs has already compressed the original sitemap at this point.
+        if os.path.isfile(path + ".gz"):
+            with gzip.open(path + ".gz", "wb") as f:
+                f.write(data)
 
 
 # ── pictures ────────────────────────────────────────────────────────────

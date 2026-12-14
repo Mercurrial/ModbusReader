@@ -1,12 +1,11 @@
 ---
 seo_title: Examples — macros and Modbus RTU scenarios
-description: Ready-made ModbusReader examples — Python macros for tests and calibration, testing a SCADA with a Modbus slave emulator, importing a register map from a datasheet, dashboard automation, debugging an RS-485 line with the sniffer.
+description: Explore ModbusReader examples with a downloadable lab project, SCADA testing, register map import, Python macros, dashboard automation and RS-485 troubleshooting.
 ---
 
 # Examples
 
-Every example can be tried on the **demo project** — no device needed: it
-has a made-up device of its own ([how to switch it on](../quickstart.md#no-device)).
+Start with the [Modbus lab](lab.md) or try the [demo project](../quickstart.md#no-device).
 
 <div class="grid cards" markdown>
 

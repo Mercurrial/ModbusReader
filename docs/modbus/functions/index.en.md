@@ -1,15 +1,19 @@
 ---
 seo_title: Modbus function codes and exception codes — 01, 02, 03, 04, 06, 16
-description: Modbus function reference — reading coils, discrete inputs, holding and input registers, writing one or many registers. Exception codes 01–0B — what "illegal function", "illegal data address" and "device busy" mean and what to check.
+description: Look up Modbus function codes for reading and writing bits and registers. Compare RTU and TCP requests and decode an Illegal Data Address exception reply.
 ---
 
 # Function and exception codes
 
 ## Function codes
 
-The function code in the second byte of a frame tells the device what to do.
-Each main function has its own page: the request and response byte by
-byte, an example frame with CRC, exceptions and pitfalls.
+The first byte of the PDU selects the operation. In RTU it follows the device address. In TCP it follows the seven-byte MBAP header. Both requests read two holding registers from offset zero.
+
+```text
+RTU  01                   [03 00 00 00 02] C4 0B
+TCP  00 01 00 00 00 06 01 [03 00 00 00 02]
+                           ^ FC03
+```
 
 | Code | Hex | Function | Table |
 |:---:|:---:|---|---|
@@ -21,9 +25,10 @@ byte, an example frame with CRC, exceptions and pitfalls.
 | 6 | `06` | [Write Single Register](06-write-single-register.md) | Holding |
 | 15 | `0F` | [Write Multiple Coils](15-write-multiple-coils.md) | Coils |
 | 16 | `10` | [Write Multiple Registers](16-write-multiple-registers.md) | Holding |
-| 8 | `08` | Diagnostics | — |
-| 22 | `16` | Mask Write Register | Holding |
-| 23 | `17` | Read/Write Multiple Registers | Holding |
+| 7, 8, 11, 12, 17 | `07`–`08`, `0B`–`0C`, `11` | [Serial diagnostics & ID](advanced.md#serial) | — |
+| 20, 21, 24 | `14`, `15`, `18` | [File records & FIFO](advanced.md#records) | — |
+| 22, 23 | `16`, `17` | [Mask Write, Read/Write Multiple Registers](advanced.md#registers) | Holding |
+| 43/14 | `2B/0E` | [Read Device Identification](advanced.md#identity) | — |
 
 Function 05 writes `FF 00` to turn a coil on and `00 00` to turn it off.
 
@@ -47,29 +52,7 @@ Function 05 writes `FF 00` to turn a coil on and `00 00` to turn it off.
 
 ## Exceptions { #exceptions }
 
-If a device received a frame with a valid CRC but cannot carry out the
-request, it answers with an **exception**: the function code with its top
-bit set (`03` → `83`, `06` → `86`) and a one-byte error code.
-
-```text
-01 83 02 C0 F1    device 1, function 03, exception 02 — illegal data address
-```
-
-| Code | Name | Meaning | What to check |
-|:---:|---|---|---|
-| `01` | Illegal Function | The device does not support this function | The register's table: maybe FC 04 instead of FC 03 |
-| `02` | Illegal Data Address | No such address (or the range runs past the end) | Off-by-one, hex/dec, the table, FLOAT/string length |
-| `03` | Illegal Data Value | Bad value or count | Setpoint range, data type, writing a read-only register |
-| `04` | Slave Device Failure | Internal device error | Device state, documentation |
-| `05` | Acknowledge | Accepted, takes a long time | Repeat later |
-| `06` | Slave Device Busy | The device is busy | Raise the inter-frame delay |
-| `08` | Memory Parity Error | Device memory error | Device documentation |
-| `0A` | Gateway Path Unavailable | The gateway found no path | Gateway settings |
-| `0B` | Gateway Target Failed to Respond | The device behind the gateway is silent | Address and link behind the gateway |
-
-An exception is good news: **the link works**, the device hears you and
-answers. The problem is the request, not the wires. No answer at all is a
-[timeout](../../troubleshooting.md#timeout).
+A reply of `01 83 02 C0 F1` indicates that device 1 rejected the FC03 address range. See the [exception code reference](../exceptions/index.md) or [decode the frame](../../tools/crc.md?example=exception-02).
 
 ### Where ModbusReader shows exceptions
 

@@ -2,7 +2,7 @@
 // value <-> registers converter (byte orders), address converter.
 //
 // The maths is pure functions in MBTools (also exported for Node, where
-// tools/test_site_tools.js checks it against vectors made with Python's
+// tests/test_site_tools.py checks it against vectors made with Python's
 // struct); the bottom half wires them to the forms on the tool pages. Byte
 // orders and names follow the app (core/byteorder.py): A = most significant
 // byte; ABCD big-endian, BADC byte swap, CDAB word swap, DCBA little-endian.
@@ -61,9 +61,10 @@
     var sid = body[0], fc = body[1], d = body.slice(2);
     out.push(["slave", sid === 0 ? "0 (broadcast)" : String(sid)]);
     if (fc & 0x80) {
+      if (d.length !== 1) return out;
       var code = d[0];
       out.push(["function", (fc & 0x7F) + " — exception"]);
-      out.push(["exception", code + (EXC[code] ? " — " + EXC[code] : "")]);
+      out.push(["exception", code + " (0x" + hex([code]) + ")" + (EXC[code] ? " — " + EXC[code] : "")]);
       return out;
     }
     out.push(["function", fc + (FC[fc] ? " — " + FC[fc] : "")]);
@@ -91,7 +92,7 @@
       out.push(["address", u16(d, 0) + " (0x" + hex16(u16(d, 0)) + ")"]);
       out.push(["value", fc === 5 ? (u16(d, 2) === 0xFF00 ? "ON (FF00)" : u16(d, 2) === 0 ? "OFF (0000)" : "0x" + hex16(u16(d, 2)))
                                   : u16(d, 2) + " (0x" + hex16(u16(d, 2)) + ")"]);
-    } else if (fc === 15 || fc === 16) {
+    } else if ((fc === 15 || fc === 16) && d.length >= 4) {
       out.push(["address", u16(d, 0) + " (0x" + hex16(u16(d, 0)) + ")"]);
       out.push(["count", String(u16(d, 2))]);
       if (d.length > 5) {
@@ -156,7 +157,8 @@
     if (type === "INT64" || type === "UINT64") dv[t[1]](0, BigInt(s.replace(/\.0*$/, "")));
     else if (type === "FLOAT" || type === "DOUBLE") {
       var f = Number(s);
-      if (!isFinite(f) && !/^[-+]?inf/i.test(s) && !/^nan$/i.test(s)) throw new Error("NaN");
+      if (/^[-+]?inf(inity)?$/i.test(s)) f = s[0] === "-" ? -Infinity : Infinity;
+      else if (!isFinite(f) && !/^nan$/i.test(s)) throw new Error("NaN");
       dv[t[1]](0, f);
     } else {
       var v = Number(s);
@@ -245,10 +247,95 @@
     return v >= 0 && v <= 0xFFFF ? v : null;
   }
 
-  var MBTools = { parseHex: parseHex, hex: hex, hex16: hex16, crc16: crc16, withCrc: withCrc,
+  // Requests for serial devices, with zero-based addresses.
+  function request(unit, fc, offset, input) {
+    var limits = {1: 2000, 2: 2000, 3: 125, 4: 125, 5: 1, 6: 1, 15: 1968, 16: 123};
+    if (!Number.isInteger(fc) || !limits[fc] || !Number.isInteger(unit) ||
+        unit < 1 || unit > 247 || !Number.isInteger(offset) || offset < 0 || offset > 65535)
+      return null;
+    var data = String(input).trim(), count, payload = [];
+    function pair(w) { return [w >> 8, w & 255]; }
+    if (fc <= 4) {
+      if (!/^\d+$/.test(data)) return null;
+      count = Number(data);
+    } else if (fc === 5 || fc === 15) {
+      if (!/^[01]+$/.test(data)) return null;
+      count = data.length;
+      if (count > limits[fc]) return null;
+      if (fc === 5) payload = [data === "1" ? 255 : 0, 0];
+      else for (var i = 0; i < count; i++) {
+        if (i % 8 === 0) payload.push(0);
+        payload[payload.length - 1] |= Number(data[i]) << (i % 8);
+      }
+    } else {
+      var values = parseWords(data, "hex");
+      if (!values || values.length > limits[fc]) return null;
+      count = values.length;
+      values.forEach(function (w) { payload.push.apply(payload, pair(w)); });
+    }
+    if (!count || count > limits[fc] || offset + count > 65536) return null;
+    var body = [unit, fc].concat(pair(offset));
+    if (fc !== 5 && fc !== 6) body = body.concat(pair(count));
+    if (fc === 15 || fc === 16) body.push(payload.length);
+    return body.concat(payload);
+  }
+
+  function lrc(bytes) {
+    return (-bytes.reduce(function (sum, byte) { return sum + byte; }, 0)) & 255;
+  }
+  function asciiFrame(input) {
+    var text = input.trim(), check = text.startsWith(":");
+    if (check && !/^:(?:[0-9a-f]{2}){3,255}$/i.test(text)) return null;
+    if (!check && text.includes(":")) return null;
+    var bytes = parseHex(check ? text.slice(1) : text);
+    if (!bytes) return null;
+    var received = check ? bytes.pop() : null;
+    if (bytes.length < 2 || bytes.length > 254) return null;
+    var sum = lrc(bytes);
+    return { lrc: sum, received: received, frame: ":" + hex(bytes.concat(sum)).replace(/ /g, "") + "\r\n" };
+  }
+
+  // Cycle from the start of one read to the start of the next. Processing
+  // delay is extra time beyond the two mandatory inter-frame silences.
+  function timing(baud, bits, tx, rx, delay) {
+    if (![baud, bits, tx, rx].every(Number.isInteger) || baud <= 0 ||
+        ![10, 11, 12].includes(bits) || tx < 4 || tx > 256 || rx < 4 || rx > 256 ||
+        !Number.isFinite(delay) || delay < 0) return null;
+    var charMs = bits * 1000 / baud;
+    var t15 = baud > 19200 ? 0.75 : 1.5 * charMs;
+    var t35 = baud > 19200 ? 1.75 : 3.5 * charMs;
+    return { charMs: charMs, t15: t15, t35: t35, cycle: (tx + rx) * charMs + 2 * t35 + delay };
+  }
+
+  // Use the original words, preserving signed zero and NaN payload bits.
+  function ieee(words, order) {
+    var wire = [];
+    words.forEach(function (w) { wire.push(w >> 8, w & 255); });
+    var bits = permute(wire, order).map(function (v) { return v.toString(2).padStart(8, "0"); }).join("");
+    var width = words.length === 2 ? 8 : 11;
+    var exp = bits.slice(1, width + 1), fraction = bits.slice(width + 1);
+    var e = parseInt(exp, 2), bias = (1 << (width - 1)) - 1;
+    var special = e === 2 * bias + 1 ? (/1/.test(fraction) ? "NaN" : "∞") :
+                  e === 0 ? (/1/.test(fraction) ? "subnormal" : "0") : "";
+    return { sign: bits[0], exp: exp, fraction: fraction, power: (e || 1) - bias, special: special };
+  }
+
+  function address(text, mode, table) {
+    var s = String(text).trim();
+    if (mode === "ref") return /^\d{5,6}$/.test(s) ? fromModicon(s) : null;
+    if (mode === "auto" && /^\d{5,6}$/.test(s)) {
+      var ref = fromModicon(s);
+      if (ref) return ref;
+    }
+    var off = parseOffset(s);
+    return off === null ? null : { table: table, offset: off };
+  }
+
+  var MBTools = { request: request, lrc: lrc, asciiFrame: asciiFrame, timing: timing, ieee: ieee,
+                  parseHex: parseHex, hex: hex, hex16: hex16, crc16: crc16, withCrc: withCrc,
                   crcOk: crcOk, decode: decode, classify: classify, encode: encode, decodeWords: decodeWords,
                   parseWords: parseWords, fromModicon: fromModicon, toModicon: toModicon,
-                  parseOffset: parseOffset, TABLES: TABLES };
+                  parseOffset: parseOffset, address: address, TABLES: TABLES };
   if (typeof module !== "undefined" && module.exports) { module.exports = MBTools; return; }
   root.MBTools = MBTools;
 
@@ -304,14 +391,101 @@
     fn();
   }
 
+  var example = new URLSearchParams(location.search).get("example");
+  var samples = {
+    "read-two": "01 03 00 00 00 02",
+    "tcp-read": "00 01 00 00 00 06 01 03 00 00 00 02",
+    "exception-02": "01 83 02 C0 F1",
+    "temperature": "01 03 04 41 C4 CC CD 3B 67"
+  };
+  function copyButton(out, getText) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "md-button";
+    button.textContent = EN ? "Copy frame" : "Скопировать кадр";
+    button.addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(getText());
+        button.textContent = EN ? "Copied" : "Скопировано";
+      } catch (_) {
+        button.textContent = EN ? "Select and copy the frame above" : "Выделите и скопируйте кадр выше";
+      }
+    });
+    out.appendChild(button);
+  }
+
+  function builderForm() {
+    var fc = $("mbt-fc"), unit = $("mbt-unit"), addr = $("mbt-offset");
+    var data = $("mbt-data"), out = $("mbt-build-out");
+    if (!fc) return;
+    var last;
+    bind([fc, unit, addr, data], function () {
+      var f = Number(fc.value);
+      var bits = f === 5 || f === 15;
+      if (last !== f) {
+        data.value = f < 5 ? "2" : bits ? (f === 5 ? "1" : "10110001") : (f === 6 ? "0019" : "41C4 CCCD");
+        last = f;
+      }
+      $("mbt-data-label").textContent = f <= 4 ?
+        T.count + (f < 3 ? " (1–2000)" : " (1–125)") :
+        bits ? T.bits + (f === 5 ? " (0 / 1)" : " (1–1968)") :
+        T.registers + (f === 6 ? " (hex × 1)" : " (hex × 1–123)");
+      var body = request(Number(unit.value), f, parseOffset(addr.value), data.value);
+      if (!body) {
+        out.textContent = EN ? "Check device ID, range and data format." : "Проверьте адрес прибора, диапазон и формат данных.";
+        return;
+      }
+      var frame = hex(withCrc(body));
+      out.innerHTML = table([[EN ? "Command" : "Команда", code(hex(body))], [T.frame, code(frame)]]);
+      copyButton(out, function () { return frame; });
+    });
+  }
+
+  function lrcForm() {
+    var input = $("mbt-lrc"), out = $("mbt-lrc-out");
+    if (!input) return;
+    bind([input], function () {
+      var r = asciiFrame(input.value);
+      if (!r) { out.textContent = EN ? "Enter 2–254 hex bytes or a frame starting with a colon." :
+        "Введите 2–254 байта в hex или кадр с начальным двоеточием."; return; }
+      var rows = [["LRC", code(hex([r.lrc]))]];
+      if (r.received !== null) rows.push([EN ? "Received" : "Получено", code(hex([r.received])) + " " +
+        (r.received === r.lrc ? T.crcValid : EN ? "Mismatch" : "Не совпадает")]);
+      rows.push([EN ? "Correct frame" : "Верный кадр", code(r.frame.trim() + " CR LF")]);
+      out.innerHTML = table(rows);
+      copyButton(out, function () { return r.frame; });
+    });
+  }
+
+  function timingForm() {
+    var out = $("mbt-time-out");
+    if (!out) return;
+    var inputs = ["baud", "bits", "tx", "rx", "delay"].map(function (key) { return $("mbt-" + key); });
+    bind(inputs, function () {
+      var t = timing.apply(null, inputs.map(function (el) { return el.value === "" ? NaN : Number(el.value); }));
+      if (!t) { out.textContent = EN ? "Check baud rate, frame lengths and delay." : "Проверьте скорость, длины кадров и задержку."; return; }
+      function ms(x) { return code(x.toLocaleString(EN ? "en" : "ru", {maximumFractionDigits: 4}) + (EN ? " ms" : " мс")); }
+      out.innerHTML = table([[EN ? "Character" : "Символ", ms(t.charMs)], ["t1.5", ms(t.t15)],
+        ["t3.5", ms(t.t35)], [EN ? "Poll cycle" : "Цикл опроса", ms(t.cycle)],
+        [EN ? "Polls per second" : "Опросов в секунду", code((1000 / t.cycle).toFixed(2))]]);
+    });
+  }
+
   function crcForm() {
     var inp = $("mbt-crc-in"), out = $("mbt-crc-out");
     if (!inp) return;
-    bind([inp], function () {
+    if (Object.prototype.hasOwnProperty.call(samples, example)) inp.value = samples[example];
+    var mode = $("mbt-mode");
+    bind([inp, mode], function () {
       var bytes = parseHex(inp.value);
       if (!inp.value.trim()) { out.innerHTML = ""; return; }
       if (!bytes) { out.innerHTML = "<p>" + esc(T.badHex) + "</p>"; return; }
       var html = "", r = classify(bytes);
+      if (mode.value === "check" && !crcOk(bytes)) {
+        out.textContent = EN ? "Invalid RTU CRC or incomplete frame." : "Ошибка CRC или неполный кадр RTU.";
+        return;
+      }
+      if (mode.value === "raw") r = { kind: "raw", fields: decode(bytes) };
       if (r.kind === "rtu") {
         // The frame already ends in its CRC: confirm it, decode the rest.
         html += table([[esc(T.crc), code(hex(r.crc)) + " — " + esc(T.crcValid)]]);
@@ -329,6 +503,7 @@
         return [esc(T[f[0]] || f[0]), code(v)];
       }));
       out.innerHTML = html;
+      copyButton(out, function () { return hex(r.kind === "raw" ? withCrc(bytes) : bytes); });
     });
   }
 
@@ -336,7 +511,12 @@
     var type = $("mbt-val-type"), val = $("mbt-val-in"), out = $("mbt-val-out");
     var regs = $("mbt-reg-in"), fmt = $("mbt-reg-fmt"), out2 = $("mbt-reg-out");
     if (!type) return;
+    var order = $("mbt-ieee-order"), panel = $("mbt-ieee");
+    if (example === "temperature") {
+      type.value = "FLOAT"; val.value = "24.6"; regs.value = "41C4 CCCD"; fmt.value = "hex"; order.value = "ABCD";
+    }
     function show() {
+      panel.hidden = true;
       if (val.value.trim()) {
         try {
           var enc = encode(type.value, val.value);
@@ -351,27 +531,36 @@
         if (w.length !== n) { out2.innerHTML = "<p>" + esc(T.needRegs.replace("%d", n)) + "</p>"; return; }
         var dec = decodeWords(type.value, w);
         out2.innerHTML = table(Object.keys(dec).map(function (o) {
-          return [code(o), code(String(dec[o]))];
+          return [code(o), code(Object.is(dec[o], -0) ? "-0" : String(dec[o]))];
         }), [T.order, T.valueCol]);
+        if (type.value === "FLOAT" || type.value === "DOUBLE") {
+          var parts = ieee(w, order.value);
+          panel.hidden = false;
+          var special = parts.special;
+          if (!EN && special === "subnormal") special = "субнормальное";
+          $("mbt-ieee-out").innerHTML = table([
+            [EN ? "Sign" : "Знак", code(parts.sign)],
+            [EN ? "Exponent" : "Экспонента", code(parts.exp)],
+            [EN ? "Fraction" : "Дробная часть", code(parts.fraction)],
+            [EN ? "Class / power of 2" : "Класс / степень двойки", code(special || parts.power)]
+          ]);
+        }
       } else out2.innerHTML = "";
     }
-    bind([type, val, regs, fmt], show);
+    bind([type, val, regs, fmt, order], show);
   }
 
   function addressForm() {
     var inp = $("mbt-addr-in"), tsel = $("mbt-addr-table"), out = $("mbt-addr-out");
     if (!inp) return;
-    bind([inp, tsel], function () {
-      var s = inp.value.trim();
-      if (!s) { out.innerHTML = ""; return; }
-      var r = null;
-      // A plain 5/6-digit number from 10001 up reads as Modicon; anything
-      // else is an offset in the table picked in the list.
-      if (/^\d{5,6}$/.test(s) && parseInt(s, 10) >= 10001) r = fromModicon(s);
-      if (!r) {
-        var off = parseOffset(s);
-        if (off !== null) r = { table: tsel.value, offset: off };
-      }
+    var mode = $("mbt-addr-mode");
+    if (example === "holding") { inp.value = "40001"; mode.value = "ref"; tsel.value = "holding"; }
+    bind([inp, tsel, mode], function () {
+      var r = address(inp.value, mode.value, tsel.value);
+      tsel.disabled = mode.value === "ref" || (mode.value === "auto" &&
+        /^\d{5,6}$/.test(inp.value.trim()) && !!fromModicon(inp.value));
+      if (tsel.disabled && r) tsel.value = r.table;
+      if (!inp.value.trim()) { out.innerHTML = ""; return; }
       if (!r) { out.innerHTML = "<p>" + esc(T.badAddr) + "</p>"; return; }
       var m = toModicon(r.table, r.offset), t = TABLES[r.table];
       var pref = { coil: "CO ", discrete: "DI ", input: "IR ", holding: "" }[r.table];
@@ -387,7 +576,7 @@
     });
   }
 
-  function init() { crcForm(); valueForm(); addressForm(); }
+  function init() { crcForm(); valueForm(); addressForm(); builderForm(); lrcForm(); timingForm(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })(typeof window !== "undefined" ? window : this);

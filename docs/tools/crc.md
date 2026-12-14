@@ -1,6 +1,6 @@
 ---
 seo_title: Калькулятор CRC Modbus RTU онлайн и разбор кадра Modbus RTU и TCP
-description: Онлайн-калькулятор CRC16 Modbus RTU и разбор пакетов Modbus RTU и Modbus TCP — введите кадр в hex и получите контрольную сумму, готовый пакет и расшифровку — адрес прибора или Unit ID, функция, адрес регистра, количество, данные, код исключения.
+description: Калькулятор CRC16 Modbus RTU и декодер пакетов RTU и TCP. Проверьте контрольную сумму, разберите функцию, адреса и исключения, скопируйте готовый кадр.
 ---
 
 # Калькулятор CRC и разбор кадра
@@ -11,14 +11,24 @@ description: Онлайн-калькулятор CRC16 Modbus RTU и разбо�
 Кадр [Modbus TCP](../modbus/tcp.md) с заголовком MBAP инструмент тоже
 узнает и разберёт — CRC в нём нет.
 
-<div class="mbt ym-hide-content" markdown>
+<div class="mbt ym-hide-content">
+<label for="mbt-mode">Режим</label>
+<select id="mbt-mode" class="mbt-input">
+<option value="auto">Авто · RTU / TCP</option>
+<option value="check">Проверить CRC кадра RTU</option>
+<option value="raw">Добавить CRC</option>
+</select>
 <label for="mbt-crc-in">Кадр (hex)</label>
 <input id="mbt-crc-in" class="mbt-input" type="text" value="01 03 00 00 00 02" spellcheck="false" autocomplete="off">
-<div id="mbt-crc-out" class="mbt-out"></div>
+<div aria-live="polite" id="mbt-crc-out" class="mbt-out"></div>
 </div>
 
 Пробелы, запятые и `0x` можно ставить как угодно; каждый байт — две цифры.
 Кадр и контрольная сумма обрабатываются локально в вашем браузере.
+
+Для пакета с известной CRC выберите **Проверить CRC кадра RTU**. В режиме «Авто» неверная сумма может выглядеть как часть данных или заголовок TCP.
+
+[Собрать запрос](builder.md) · [Пример TCP](crc.md?example=tcp-read) · [Исключение 02](crc.md?example=exception-02) · [Стенд без прибора](../examples/lab.md)
 
 ## Как считается CRC Modbus
 

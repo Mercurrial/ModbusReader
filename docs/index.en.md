@@ -1,6 +1,6 @@
 ---
 seo_title: ModbusReader — free Modbus RTU and Modbus TCP tool for Windows, Linux and macOS
-description: Free, open-source tool to commission and monitor Modbus RTU (RS-485) and Modbus TCP devices — register map, live trends, dashboard, bus scanner, sniffer, Python macros and a Modbus slave simulator. Guides, examples and protocol basics.
+description: Free Modbus RTU and TCP software for Windows, Linux and macOS. Read registers, plot trends, scan devices, simulate a server and learn the protocol with online tools.
 hide:
   - navigation
   - toc
@@ -16,6 +16,7 @@ dashboard, a scanner, a sniffer, macros and a device emulator (slave).</p>
 
 [:material-download: Download for Windows](https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-Setup.exe){ #mr-download .md-button .md-button--primary data-linux-href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-x86_64.AppImage" data-linux-label="Download for Linux" data-mac-href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-macOS-arm64.zip" data-mac-label="Download for macOS" data-mobile-href="install/" data-mobile-label="How to install on a computer" }
 [:material-rocket-launch: Quick start](quickstart.md){ .md-button }
+[:material-book-open-page-variant: Learn Modbus](modbus/index.md){ .md-button }
 [:fontawesome-brands-github: GitHub](https://github.com/Mercurrial/ModbusReader){ .md-button }
 
 <p class="mr-note">Other systems: <a href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-Setup.exe">Windows 10/11</a> · <a href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-x86_64.AppImage">Linux (AppImage)</a> · <a href="https://github.com/Mercurrial/ModbusReader/releases/latest/download/ModbusReader-macOS-arm64.zip">macOS (Apple Silicon)</a> · <a href="install/">how to install</a><br>
@@ -172,7 +173,22 @@ free · open source (GPL-3.0) · English and Russian UI</p>
 
     Modicon notation and the zero-based protocol address.
 
+-   :material-code-braces:{ .lg .middle } [**RTU frame builder**](tools/builder.md)
+
+    Generate requests for eight read and write functions.
+
+-   :material-format-letter-case:{ .lg .middle } [**LRC calculator**](tools/lrc.md)
+
+    Check Modbus ASCII lines and calculate the checksum.
+
+-   :material-timer-outline:{ .lg .middle } [**RTU timing**](tools/timing.md)
+
+    Estimate frame gaps and polls per second.
+
 </div>
+
+[Try all three lab exercises](examples/lab.md){ .md-button }
+
 
 ## Why ModbusReader
 

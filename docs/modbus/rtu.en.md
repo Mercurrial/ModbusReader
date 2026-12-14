@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus RTU — frame format, CRC16, 3.5-character silence, examples
-description: Modbus RTU explained — the frame (address, function code, data, CRC16), the 1.5 and 3.5-character timing, 8E1 and 8N1 serial settings, the broadcast address and exceptions. With real request and response frames decoded.
+description: Decode Modbus RTU requests and replies byte by byte. Explore CRC16, t1.5 and t3.5 timing, broadcast address zero, serial settings and a two-register example.
 ---
 
 # Modbus RTU
@@ -12,10 +12,7 @@ sensors, controllers and variable-frequency drives all talk it.
 
 ## Master and slaves
 
-A line has one **master** (in the current terminology, the client) and up to
-247 **slave** devices (servers). Only the master speaks: it sends a request
-to one particular device, and only that device answers. Devices never start
-an exchange themselves.
+One master (client) initiates exchanges. Each server has an individual address from 1 to 247. The number of devices on a physical segment depends on the [RS-485 load budget](rs485.md#loads).
 
 | Address | Meaning |
 |:---:|---|
@@ -23,8 +20,20 @@ an exchange themselves.
 | 1…247 | Device addresses |
 | 248…255 | Reserved |
 
-Broadcast only makes sense for writes (setting the clock on every device,
-say) — nothing can be read that way, since nobody answers.
+## Broadcast address 0 { #broadcast }
+
+A serial broadcast sends a write to all devices. The first byte is `00`.
+No server sends a normal reply or an exception. The client waits for a
+turnaround delay long enough for the slowest device before issuing its
+next request. This delay can exceed the t3.5 frame gap.
+
+For example, the RTU body `00 06 00 05 00 19` would request a write of
+25 to offset 5 on every compatible device. On a shared line the same
+offset may have different meanings. Use an isolated simulator to study
+this example. Check the result using individual reads. Never infer
+success from silence. In [TCP](tcp.md) verify Unit ID handling separately.
+
+[Serial Line V1.02, ``2.1–2.4](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=10)
 
 ## The Modbus RTU frame { #frame }
 
@@ -72,8 +81,7 @@ stop bit) and stop. Hence the times:
 | 19200 | 0.57 ms | 0.86 ms | 2.01 ms |
 | above 19200 | — | 0.75 ms | 1.75 ms |
 
-Above 19200 baud the standard fixes the gaps instead of scaling them with
-the speed — otherwise a simple microcontroller could not time them.
+Above 19200 baud the guide recommends fixed intervals. [Calculate the poll cycle](../tools/timing.md).
 
 !!! tip "Timing and a PC"
     USB adapters and the operating system hand received bytes to a program
@@ -154,11 +162,11 @@ function code with its top bit set (`0x03` → `0x83`) and an error code:
 ```
 
 All exception codes and what to do about them are in
-[Functions and errors](functions/index.md#exceptions).
+[Modbus exceptions](exceptions/index.md).
 
 ## RTU, ASCII and TCP
 
-| | Modbus RTU | Modbus ASCII | Modbus TCP |
+| | Modbus RTU | [Modbus ASCII](ascii.md) | Modbus TCP |
 |---|---|---|---|
 | Medium | RS-485, RS-232 | RS-485, RS-232 | Ethernet |
 | Encoding | binary | text (hex characters) | binary |

@@ -28,9 +28,6 @@ copyright: >-
 exclude_docs: |
   engineering-notes.md
   site-plan.md
-  # Draft, not published yet: EN index, 04 and 06 pages and the menu entry
-  # are missing (docs/site-plan.md, 3.6). Remove this line when complete.
-  modbus/exceptions/
 
 hooks:
   - tools/mkdocs_hooks.py
@@ -155,6 +152,7 @@ plugins:
             Начало работы: Getting started
             Протокол Modbus: Modbus protocol
             Функции: Functions
+            Исключения: Exceptions
             Руководство: User guide
             Примеры: Examples
             Онлайн-инструменты: Online tools
@@ -194,7 +192,10 @@ nav:
       - compare.md
   - Протокол Modbus:
       - modbus/index.md
+      - glossary.md
       - modbus/rtu.md
+      - modbus/ascii.md
+      - modbus/rs485.md
       - modbus/crc.md
       - modbus/tcp.md
       - modbus/rtu-over-tcp.md
@@ -210,6 +211,18 @@ nav:
           - modbus/functions/06-write-single-register.md
           - modbus/functions/15-write-multiple-coils.md
           - modbus/functions/16-write-multiple-registers.md
+          - modbus/functions/advanced.md
+      - Исключения:
+          - modbus/exceptions/index.md
+          - modbus/exceptions/01-illegal-function.md
+          - modbus/exceptions/02-illegal-data-address.md
+          - modbus/exceptions/03-illegal-data-value.md
+          - modbus/exceptions/04-server-device-failure.md
+          - modbus/exceptions/05-acknowledge.md
+          - modbus/exceptions/06-server-device-busy.md
+          - modbus/exceptions/08-memory-parity-error.md
+          - modbus/exceptions/0a-gateway-path-unavailable.md
+          - modbus/exceptions/0b-gateway-target-device-failed-to-respond.md
   - Руководство:
       - guide/index.md
       - guide/register-map.md
@@ -227,6 +240,7 @@ nav:
       - guide/settings.md
   - Примеры:
       - examples/index.md
+      - examples/lab.md
       - examples/macros.md
       - examples/test-scada.md
       - examples/datasheet-import.md
@@ -235,6 +249,9 @@ nav:
   - Онлайн-инструменты:
       - tools/index.md
       - tools/crc.md
+      - tools/builder.md
+      - tools/lrc.md
+      - tools/timing.md
       - tools/converter.md
       - tools/address.md
   - Помощь:
