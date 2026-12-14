@@ -148,7 +148,7 @@ def main():
     print(f'  git commit -m "release: {version}" -- app/version.py CHANGELOG.md README.md')
     print(f'  git tag -a v{version} -m "ModbusReader {version}"')
     print(f"  git push origin main v{version}")
-    print("  The tag starts Actions → build. If SignPath is configured, approve both requests.")
+    print("  The tag starts the build workflow in Actions. If SignPath is configured, approve both requests.")
     print("  gh run download <build run of the tag> -D dist/ci -n windows -n linux -n macos")
     # ONE release: replace its files, THEN move it to the new tag. In that
     # order a copy never sees the new number next to the old build (it would
