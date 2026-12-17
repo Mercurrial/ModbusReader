@@ -1,0 +1,7 @@
+{# Plain project link. Material's live repository widget contacts api.github.com. #}
+<a class="md-source" title="{{ lang.t('source') }}" href="{{ config.repo_url }}" rel="noreferrer">
+  <span class="md-icon md-source__icon">
+    {% include ".icons/" ~ config.theme.icon.repo ~ ".svg" %}
+  </span>
+  <span class="md-source__repository">{{ config.repo_name }}</span>
+</a>

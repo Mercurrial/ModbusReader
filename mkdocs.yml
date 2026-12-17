@@ -45,9 +45,8 @@ theme:
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
-  font:
-    text: Inter
-    code: JetBrains Mono
+  # Serve both typefaces from this site, without Google Fonts requests.
+  font: false
   palette:
     - media: "(prefers-color-scheme)"
       toggle:
@@ -82,6 +81,7 @@ theme:
     - toc.follow
 
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/extra.css
 
 extra_javascript:
