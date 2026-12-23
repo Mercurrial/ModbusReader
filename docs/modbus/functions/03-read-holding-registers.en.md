@@ -18,6 +18,8 @@ registers, and many keep their measurements there too.
 | Per request | 1…125 registers |
 | Broadcast (address 0) | No — nobody answers a read |
 
+[Read 40001 without hardware](../../examples/lab.md#read) · [Build a request](../../tools/builder.md)
+
 ## Request { #request }
 
 | Field | Bytes | Value |

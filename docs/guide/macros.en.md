@@ -12,6 +12,8 @@ measurements.
 
 ![Macros: the script editor, the results table and the log](../images/en/macros.png)
 
+[Download two macros for the practice simulator](../examples/automation/macros.md) and try them without hardware.
+
 ## How it works
 
 1. Connect to the device (++f5++) — a macro will not start without a link.
@@ -116,18 +118,7 @@ confirmation before its first run. Only run what you trust.
 ## Errors
 
 - **Syntax error** — the macro does not start; the log shows the line number.
-- **No answer from the device** — `read()` and `write()` raise an error
-  (`RuntimeError`); one operation gets up to 5 seconds. Catch it to ride out
-  an occasional timeout:
-
-    ```python
-    try:
-        v = read("Temperature")
-    except RuntimeError:
-        v = None
-        log("no answer, skipping")
-    ```
-
+- If `read()` or `write()` fails, check the log. The macro environment does not expose `RuntimeError`. Trying to catch that name masks the original failure with a `NameError`.
 - Any unhandled error stops the macro; the log shows the error type and the
   line number. Rows already in the table stay.
 

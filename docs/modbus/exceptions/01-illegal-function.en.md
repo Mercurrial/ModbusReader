@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus exception 01 Illegal Function — the device does not support the function
-description: Modbus exception code 01 (Illegal Function) means the device does not support the requested function code. Common causes — 03 instead of 04, writing with 16 instead of 06 or the other way round, a function unavailable in the current state — and what to do.
+description: Diagnose Modbus exception 01 Illegal Function. Compare FC03 and FC04, check support for single and multiple register writes and verify the operating mode.
 ---
 
 # Exception 01 — Illegal Function
@@ -65,7 +65,7 @@ answer 01 to anything but the main 01–06, 15 and 16.
 
 1. Find the table of supported functions in the device manual — usually at
    the start of its Modbus section.
-2. Without one, try the alternative: 03 ↔ 04, 06 ↔ 16, 05 ↔ 15.
+2. For a read, compare FC03 and FC04. Verify support for FC05/15 or FC06/16 in the manual before attempting a write.
 3. If the device sits behind a gateway, make sure the 01 comes from the
    device and not the gateway (gateways may limit functions too).
 

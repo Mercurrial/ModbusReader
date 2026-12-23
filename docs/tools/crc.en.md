@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus RTU CRC calculator online and Modbus RTU/TCP frame decoder
-description: Online CRC16 Modbus RTU calculator and Modbus RTU and Modbus TCP packet decoder — type a frame in hex to get its checksum, the ready packet and a decoding — device address or Unit ID, function, register address, count, data, exception code.
+description: Calculate or verify a Modbus RTU CRC16, decode RTU and TCP packets and copy a complete hex frame. Inspect function codes, register addresses and exceptions.
 ---
 
 # CRC calculator and frame decoder
@@ -10,14 +10,24 @@ checksum, or **with it** to check it. The decoding appears below: device
 address, function, address, count, data. A [Modbus TCP](../modbus/tcp.md)
 frame with an MBAP header is recognised and decoded too — it carries no CRC.
 
-<div class="mbt ym-hide-content" markdown>
+<div class="mbt ym-hide-content">
+<label for="mbt-mode">Mode</label>
+<select id="mbt-mode" class="mbt-input">
+<option value="auto">Auto · RTU / TCP</option>
+<option value="check">Verify RTU CRC</option>
+<option value="raw">Append CRC</option>
+</select>
 <label for="mbt-crc-in">Frame (hex)</label>
 <input id="mbt-crc-in" class="mbt-input" type="text" value="01 03 00 00 00 02" spellcheck="false" autocomplete="off">
-<div id="mbt-crc-out" class="mbt-out"></div>
+<div aria-live="polite" id="mbt-crc-out" class="mbt-out"></div>
 </div>
 
 Spaces, commas and `0x` are all fine; every byte is two digits. The frame and checksum
 are processed locally in your browser.
+
+Choose **Verify RTU CRC** for packets known to include a checksum. Auto mode may interpret a damaged CRC as payload or part of a TCP header.
+
+[Build a request](builder.md) · [TCP example](crc.md?example=tcp-read) · [Exception 02](crc.md?example=exception-02) · [Virtual lab](../examples/lab.md)
 
 ## How the Modbus CRC is computed
 

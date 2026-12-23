@@ -119,3 +119,25 @@
 
 /* Home and section pages use grid cards; give their images room. */
 .md-typeset .grid.cards img { margin-bottom: 0.4rem; }
+
+.md-typeset .mbt-out { overflow-x: auto; margin-block: .6rem; }
+.md-typeset .mbt-out code { overflow-wrap: anywhere; white-space: normal; }
+.md-typeset .mbt-out .md-button { font-size: .72rem; padding: .4rem .8rem; }
+.md-typeset .mbt [hidden] { display: none; }
+/* Bookmarks for the original RTU article at /modbus/. */
+.mr-legacy-anchor { display: block; scroll-margin-top: 6rem; }
+
+@media screen and (max-width: 32em) {
+  .md-typeset .mbt { padding: .5rem; }
+  .md-typeset .mbt-row { flex-direction: column; }
+  .md-typeset .mbt-row .mbt-narrow { flex: auto; }
+
+  .md-typeset .mbt-out table:not([class]) {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+    overflow-wrap: anywhere;
+    font-size: .68rem;
+  }
+  .md-typeset .mbt-out table:not([class]) :is(th, td) { padding: .45rem .3rem; }
+}

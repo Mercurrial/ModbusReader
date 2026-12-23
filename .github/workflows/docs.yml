@@ -16,6 +16,7 @@ on:
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - "tools/mkdocs_hooks.py"
+      - "tools/check_site.py"
       - "app/version.py"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
@@ -59,6 +60,8 @@ jobs:
       - run: mkdocs build --strict
         env:
           MKDOCS_WEBP_CACHE: ${{ runner.temp }}/webp
+
+      - run: python tools/check_site.py
 
       - uses: actions/configure-pages@v6
 

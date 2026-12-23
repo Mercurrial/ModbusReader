@@ -1,6 +1,6 @@
 ---
 seo_title: CRC16 Modbus — алгоритм расчёта, полином 0xA001, код на C, Python и JavaScript
-description: Как считается CRC-16 Modbus RTU — полином 0x8005 (0xA001), начальное значение 0xFFFF, порядок байт в кадре. Пошаговый пример, проверенный код на C (побитовый и табличный), Python и JavaScript, проверка принятого кадра.
+description: Вычисление CRC16 Modbus RTU с полиномом 0xA001 и начальным значением 0xFFFF. Пошаговый пример, порядок байт и код расчёта на C, Python и JavaScript.
 ---
 
 # CRC-16 Modbus

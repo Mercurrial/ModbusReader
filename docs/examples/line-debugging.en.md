@@ -34,10 +34,8 @@ Check in order — simplest first:
 2. **Device address** in the connection card.
 3. **Baud rate, parity, stop bits** — as in the device. Unknown — the
    [scanner](../guide/scanner.md#unknown-baud).
-4. **A/B polarity.** Swap the wires — harmless, and it helps more often than
-   you'd think.
-5. **Device power**, and whether Modbus is enabled at all (some devices
-   enable the interface in a menu).
+4. Match [D1/D0 and A/B](../modbus/rs485/polarity.md) using both pinouts. Isolate bench power before rewiring.
+5. Check device power and whether Modbus is enabled in the menu.
 6. **Register table.** If the map holds even one register the device knows,
    an answer will come. Check from the [console](../guide/console.md) with
    the simplest request: `01 03 00 00 00 01` — read one register at address
@@ -47,8 +45,8 @@ Check in order — simplest first:
 
 **CRC errors** — an answer arrived but was corrupted:
 
-- no **common ground (GND)** between the adapter and the device;
-- a long line without 120 Ω **terminators** at the ends;
+- incorrect [Common or shield connection](../modbus/rs485/isolation.md)
+- missing [termination](../modbus/rs485/termination.md) or an extra terminator mid-bus
 - the cable is not twisted pair, or runs next to power cables and
   variable-frequency drives;
 - **wrong parity**, or a baud rate close to but not the right one;
@@ -76,15 +74,14 @@ check the [exception table](../modbus/functions/index.md#exceptions):
 
 ## Step 5. Listen to the line with the sniffer
 
-If someone else's master (a SCADA, a controller) works on the line, wire a
-**second adapter** in parallel and open the [sniffer](../guide/sniffer.md):
+When a SCADA system or controller runs the bus, use the [sniffer](../guide/sniffer.md) with a second adapter. The sniffer only listens, but the adapter adds an electrical load. Check its wiring and built-in termination first.
 
-- requests but no answers — the device does not hear, or the address is wrong;
-- answers with **BAD CRC** — noise on the line, not a master bug;
-- two different masters taking turns — a conflict, frames will collide;
-- exceptions — the master asks for something the device does not have.
-
-The sniffer transmits nothing, so attaching it to a working line is safe.
+| Observation | Check |
+| --- | --- |
+| Requests without replies | Device address, port mode and power |
+| **BAD CRC** | Sniffer port settings, frame boundaries, noise and collisions |
+| Two active masters | Sources of requests and timing conflicts |
+| Exceptions | Reply code, function and register range |
 
 ## If nothing helped
 

@@ -1,15 +1,11 @@
 ---
 seo_title: Modbus exception 03 Illegal Data Value — causes and how to fix it
-description: Modbus exception code 03 (Illegal Data Value) means the device rejected a value or count in the request. Causes — a setpoint out of range, more than 125 registers, a wrong byte count, not FF00 in function 05, scaling — and how to check.
+description: Troubleshoot Modbus exception 03 Illegal Data Value. Check quantity limits, FC15 and FC16 byte counts and the permitted patterns for writing a single coil.
 ---
 
 # Exception 03 — Illegal Data Value
 
-**Exception 03** (Illegal Data Value) means the device understood the
-function and the address, but **a value in the request does not suit it**.
-By the specification this is first of all an error in the request's
-**structure** — a wrong count or length; in practice many devices also
-answer 03 to a setpoint outside its allowed range.
+**Exception 03** indicates an invalid request field, such as a quantity or byte count. The protocol does not define application setpoint limits. Only interpret 03 as a setpoint error if the vendor documents this behaviour.
 
 ```text
 01 86 03 02 61
@@ -47,10 +43,7 @@ and `00 00` (off). `00 01` gets exception 03.
 
 ### A setpoint out of range { #range }
 
-The device allows a setpoint of 0…100 °C and 150 is written — many devices
-answer 03. Check the manual for the **minimum, maximum and scaling**: if
-the register holds tenths, 25.0 °C is 250, and writing 2500 means 250.0 °C,
-out of range.
+If the device manual assigns 03 to a setpoint error, check the scaling. At 0.1 °C per count, 25 °C requires 250. A raw value of 2500 would request 250 °C.
 
 ### Wrong type or format { #format }
 
@@ -70,8 +63,7 @@ devices answer 03 then, others 04 or 01.
 
 1. Compare the count with the limits above and with the device manual.
 2. Read the register's current value — it hints at the scaling and format.
-3. Write a value that is surely allowed (the current one, say) — if that
-   works, the problem is the range.
+3. Reproduce the write on a simulator before testing a live device.
 4. For a FLOAT, check the byte order:
    [Data types and byte order](../data-types.md).
 

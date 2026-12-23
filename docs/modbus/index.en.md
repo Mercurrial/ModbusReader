@@ -1,27 +1,49 @@
 ---
 seo_title: Modbus protocol explained — how it works, RTU vs TCP, registers, function codes
-description: The Modbus protocol explained in full — how the request/response exchange works, registers and addresses, function and exception codes, Modbus RTU, ASCII and TCP, RS-485, limits, Modbus vs Profibus and CANopen, and a FAQ.
+description: Learn how Modbus clients and servers exchange data over RTU, ASCII and TCP. Explore registers, function codes, exceptions and a temperature lab without hardware.
 ---
 
 # The Modbus protocol
 
-**Modbus** is an open protocol for exchanging data between a controller or a
-PC and industrial devices: sensors, energy meters, temperature controllers,
-variable-frequency drives, I/O modules. Modicon created it in 1979 for its
-programmable controllers; today it is the most widespread protocol in
-industrial automation and building monitoring — simple, free and supported
-by almost every vendor.
+<span id="what-is-modbus-rtu" class="mr-legacy-anchor"></span>
+
+**Modbus** is an open protocol for exchanging data with industrial devices.
+A PC can ask a temperature controller for two registers and combine the
+reply into a single temperature reading. The same operation works over
+a serial link ([RTU](rtu.md)) or Ethernet ([TCP](tcp.md)).
+
+<div class="grid cards" markdown>
+
+-   :material-lan-connect: [**Connect a device**](rs485.md)
+
+    Match the interface, serial mode and port settings.
+
+-   :material-table-search: [**Read register 40001**](../examples/lab.md#read)
+
+    Try a two-word request without hardware.
+
+-   :material-thermometer: [**Decode a temperature**](../examples/lab.md#float)
+
+    Convert two registers to 24.6 °C.
+
+-   :material-alert-circle-outline: [**Diagnose a failed read**](exceptions/index.md)
+
+    Compare an exception, a timeout and a bad CRC.
+
+</div>
 
 | Property | Modbus |
 |---|---|
 | Type | Application-layer request/response protocol |
 | Created | 1979, Modicon (now Schneider Electric) |
 | Maintained by | Modbus Organization, since 2004 |
-| Main variants | [Modbus RTU](rtu.md), Modbus ASCII, [Modbus TCP](tcp.md) |
+| Main variants | [Modbus RTU](rtu.md), [Modbus ASCII](ascii.md), [Modbus TCP](tcp.md) |
 | Media | RS-485, RS-232, Ethernet |
 | Addresses per line | 247 (RTU and ASCII) |
 | TCP port | 502; 802 for Modbus/TCP Security |
 | Licence | Open, royalty-free |
+
+<span id="master-and-slaves" class="mr-legacy-anchor"></span>
 
 ## How the exchange works { #how-it-works }
 
@@ -42,15 +64,17 @@ means **polling**: the master reads the values it needs, round and round.
      ^  answer: "here are 10 registers" (only device 5 answers)
 ```
 
-- On a serial line (RS-485) there is **one master** and up to 247 slaves.
+- On a serial line (RS-485) there is **one master** and 247 individual addresses.
   Each request goes to one device by its address 1…247, and only that device
-  answers. Address 0 is broadcast: every device takes it, none answers.
+  answers. [Address 0](rtu.md#broadcast) is broadcast: every device takes it, none answers.
 - On a network (Modbus TCP) there can be several clients, each with its own
   TCP connection to the device.
 
 In 2020 the Modbus Organization replaced "master/slave" with "client/server"
 in its documents. Manuals and device menus still use both — they mean the
 same thing.
+
+<span id="device-data-registers" class="mr-legacy-anchor"></span>
 
 ## Data: four tables { #data-model }
 
@@ -94,8 +118,8 @@ of a frame. The most used:
 | 06 | [Write Single Register](functions/06-write-single-register.md) | Writes one register |
 | 15 (0F) | [Write Multiple Coils](functions/15-write-multiple-coils.md) | Writes several bits |
 | 16 (10) | [Write Multiple Registers](functions/16-write-multiple-registers.md) | Writes several registers |
-| 23 (17) | Read/Write Multiple Registers | Writes and reads in one request |
-| 43/14 (2B/0E) | Read Device Identification | Vendor, model, firmware version |
+| 23 (17) | [Read/Write Multiple Registers](functions/advanced.md#registers) | Writes and reads in one request |
+| 43/14 (2B/0E) | [Read Device Identification](functions/advanced.md#identity) | Vendor, model, firmware version |
 
 Codes 65–72 and 100–110 are left to vendors for their own functions. The
 full reference with request formats is in
@@ -123,8 +147,10 @@ bad checksum), it **stays silent**, and the master gets a timeout.
 | 0A | Gateway Path Unavailable | The gateway cannot reach the network behind it |
 | 0B | Gateway Target Device Failed to Respond | The device behind the gateway did not answer |
 
-What to check for each — [Exceptions](functions/index.md#exceptions) and
+What to check for each — [Exceptions](exceptions/index.md) and
 [Troubleshooting](../troubleshooting.md).
+
+<span id="rtu-ascii-and-tcp" class="mr-legacy-anchor"></span>
 
 ## Modbus variants { #variants }
 
@@ -135,16 +161,18 @@ integrity is checked.
 | Variant | Medium | Frame | Check | Where you meet it |
 |---|---|---|---|---|
 | [Modbus RTU](rtu.md) | RS-485, RS-232 | binary, edges by silence | CRC16 | The vast majority of devices |
-| Modbus ASCII | RS-485, RS-232 | text: `:` … CR LF | LRC | Older devices, modem links |
+| [Modbus ASCII](ascii.md) | RS-485, RS-232 | text: `:` … CR LF | LRC | Older devices, modem links |
 | [Modbus TCP](tcp.md) | Ethernet | MBAP header + PDU | by TCP | PLCs, gateways, networked devices |
 | [RTU over TCP](rtu-over-tcp.md) | Ethernet | a whole RTU frame inside TCP | CRC16 | RS-485 ↔ Ethernet converters |
-| Modbus UDP | Ethernet | like TCP, over UDP | none | Rare, outside the official specification |
-| Modbus/TCP Security | Ethernet | Modbus TCP inside TLS | TLS | New systems with security requirements |
+| [Modbus UDP](tcp.md#variants) | Ethernet | vendor-specific datagram | depends on framing | Selected devices |
+| [Modbus/TCP Security](tcp.md#variants) | Ethernet | Modbus TCP inside TLS | TLS | New systems with security requirements |
 | Modbus Plus | own bus | proprietary, token passing | — | Legacy Modicon systems |
 
 There are vendor extensions too — **Enron Modbus**, for example, with 32-bit
 registers for gas flow computers. They are only partly compatible with
 plain Modbus.
+
+<span id="the-modbus-rtu-frame" class="mr-legacy-anchor"></span>
 
 ### PDU and ADU { #pdu-adu }
 
@@ -168,11 +196,7 @@ wrapping off and puts the other on.
 Modbus is a protocol, not an interface: it says *what* is sent, while the
 wires and signal levels belong to the physical interface.
 
-- **RS-485** — the main medium of Modbus RTU. Two lines A and B (a twisted
-  pair), half duplex, up to 1200 m at speeds up to ~100 kbit/s, up to 32
-  standard unit loads per segment without a repeater. 120 Ω terminators at
-  both ends of the line, devices daisy-chained, no long stubs or stars. How
-  to connect a PC — [Connecting to a device](../connect.md).
+- [**RS-485**](rs485.md) — a shared differential bus. Check segment length, receiver loads and termination against the equipment and cable specifications. [Connect a PC](../connect.md).
 - **RS-232** — point to point, one device per port, up to ~15 m. Found on
   older devices and modems.
 - **Ethernet** — for Modbus TCP: an ordinary network, an IP address, port 502.
@@ -181,6 +205,8 @@ wires and signal levels belong to the physical interface.
 baud rate (usually 9600 or 19200), parity and stop bits (8E1 by the
 standard, 8N1 very often in practice). Details in
 [Modbus RTU](rtu.md#serial).
+
+<span id="example-reading-two-registers" class="mr-legacy-anchor"></span>
 
 ## What an exchange looks like { #example }
 
@@ -242,7 +268,7 @@ travels on to SCADA or OPC UA through a gateway.
 
 1. **Find the Modbus section of the device manual**: the default address,
    baud rate, parity and the register map.
-2. **Connect:** to RS-485 through a USB-RS-485 adapter (A to A, B to B), to a
+2. **Connect:** to RS-485 through a USB-RS-485 adapter using the [D1/D0 pinout](rs485/polarity.md), to a
    networked device by its IP address. Details —
    [Connecting to a device](../connect.md).
 3. **Read one register** from the map, say with function 03. An answer means
@@ -274,14 +300,14 @@ Modbus TCP, on Windows, Linux and macOS.
     The data and functions are the same. RTU runs over a serial line
     (RS-485), the device address is in every frame and CRC16 checks
     integrity. TCP runs over Ethernet: instead of a CRC there is the MBAP
-    header with the Unit ID, and TCP itself guarantees delivery. More in
+    header with the Unit ID, and TCP maintains byte order in the stream. More in
     [Modbus TCP](tcp.md).
 
 ??? question "How many devices can one line take?"
-    There are 247 addresses. But a standard RS-485 transmitter drives 32
-    unit loads; devices with 1/4 or 1/8 unit-load receivers allow 128 or
-    256 per segment. Beyond that — a repeater. In practice polling time
-    limits it too: the more devices, the less often each is read.
+    Modbus provides 247 individual addresses. The [RS-485 segment](rs485.md#loads)
+    has a separate electrical limit, typically 32 unit loads including the
+    adapter. Fractional loads allow more devices within that budget.
+    Also check how often each device must be polled.
 
 ??? question "How fast is Modbus?"
     Modbus RTU usually runs at 9600 or 19200 baud; many devices support
@@ -302,7 +328,9 @@ Modbus TCP, on Windows, Linux and macOS.
     The device got the request, but has no register at that address — or the
     requested block runs past the end of its registers. Most often the
     address is off by one or taken from the 3x table instead of 4x. More in
-    [Exceptions](functions/index.md#exceptions).
+    [Exceptions](exceptions/index.md).
+
+<span id="next" class="mr-legacy-anchor"></span>
 
 ## Reference sections { #reference }
 
@@ -318,3 +346,6 @@ Modbus TCP, on Windows, Linux and macOS.
 - [Troubleshooting](../troubleshooting.md) — timeouts, CRC errors, odd values.
 - [Online tools](../tools/index.md) — CRC calculator, FLOAT converter,
   address conversion.
+
+
+[Glossary](../glossary.md) · [Modbus Organization · Specifications and guides](https://www.modbus.org/modbus-specifications)

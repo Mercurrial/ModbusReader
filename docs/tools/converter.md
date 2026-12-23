@@ -1,6 +1,6 @@
 ---
 seo_title: Конвертер Modbus FLOAT и INT32 в регистры — ABCD, CDAB, BADC, DCBA
-description: Онлайн-конвертер значений Modbus — FLOAT, DOUBLE, INT32, UINT32, INT16, INT64 в 16-битные регистры и обратно во всех порядках байт — ABCD (big-endian), CDAB (word swap), BADC (byte swap), DCBA (little-endian).
+description: Перевод FLOAT, DOUBLE и целых чисел в регистры Modbus и обратно. Сравните ABCD, CDAB, BADC и DCBA, проверьте знак, экспоненту и дробную часть IEEE 754.
 ---
 
 # Конвертер FLOAT и INT32 ↔ регистры
@@ -10,7 +10,7 @@ description: Онлайн-конвертер значений Modbus — FLOAT, 
 значение **во всех четырёх порядках сразу** — так легко понять, как
 раскладывает байты ваш прибор.
 
-<div class="mbt ym-hide-content" markdown>
+<div class="mbt ym-hide-content">
 <label for="mbt-val-type">Тип</label>
 <select id="mbt-val-type" class="mbt-input">
 <option value="FLOAT" selected>FLOAT (32 бита, IEEE-754)</option>
@@ -30,16 +30,28 @@ description: Онлайн-конвертер значений Modbus — FLOAT, 
 <label for="mbt-reg-in">Регистры → значение</label>
 <div class="mbt-row">
 <input id="mbt-reg-in" class="mbt-input" type="text" value="41C4 CCCD" spellcheck="false" autocomplete="off">
-<select id="mbt-reg-fmt" class="mbt-input mbt-narrow">
+<select aria-label="Формат чисел" id="mbt-reg-fmt" class="mbt-input mbt-narrow">
 <option value="hex" selected>hex</option>
 <option value="dec">dec</option>
 </select>
 </div>
 <div id="mbt-reg-out" class="mbt-out"></div>
+<div id="mbt-ieee" hidden>
+<label for="mbt-ieee-order">IEEE 754 · порядок байт для разбора регистров</label>
+<select id="mbt-ieee-order" class="mbt-input">
+<option value="ABCD">ABCD</option>
+<option value="CDAB">CDAB</option>
+<option value="BADC">BADC</option>
+<option value="DCBA">DCBA</option>
+</select>
+<div id="mbt-ieee-out" class="mbt-out" aria-live="polite"></div>
+</div>
 </div>
 
 Регистры вводите в том порядке, в каком они пришли от прибора: сначала
 регистр с меньшим адресом.
+
+Для FLOAT и DOUBLE выберите порядок в блоке IEEE 754. У нормального числа первый бит задаёт знак, степень двойки равна значению поля экспоненты минус 127 или 1023 соответственно. Перед дробной частью подразумевается единица. Для субнормальных чисел перед ней стоит ноль. [Практикум с температурой](../examples/lab.md#float).
 
 ## Что значат ABCD, CDAB, BADC, DCBA
 

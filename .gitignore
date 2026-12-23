@@ -36,6 +36,8 @@ tld_auto.json
 # (tools/make_demo_project.py).
 !examples/demo.mbproj
 !examples/demo_en.mbproj
+!docs/examples/lab.mbproj
+!docs/examples/automation/bench.mbproj
 
 # ── design hand-off bundles and dev dumps ────────────────────────
 modbusreader/

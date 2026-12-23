@@ -1,6 +1,6 @@
 ---
 seo_title: Modbus exception 02 Illegal Data Address — causes and how to fix it
-description: Modbus exception code 02 (Illegal Data Address) means the device has no register at that address. The common causes — off by one, 40001 instead of 0, hex vs decimal, the wrong table, a block past the end — and how to check each.
+description: Resolve Modbus exception 02 Illegal Data Address. Check offset 40001, register table and block length, then reproduce an out-of-range read on a virtual device.
 ---
 
 # Exception 02 — Illegal Data Address
@@ -10,9 +10,6 @@ and understood the function, but **has no register or bit at that
 address** — or the requested block `start address + count` runs past the
 ones that exist.
 
-It is the most common Modbus error when commissioning a new device. The
-good news: the link works — the device hears you and answers.
-
 ```text
 01 83 02 C0 F1
 |  |  |
@@ -20,6 +17,8 @@ good news: the link works — the device hears you and answers.
 |  +----- 0x83 = error answer to function 03
 +-------- device 1
 ```
+
+[Reproduce the exception](../../examples/lab.md#timeout)
 
 ## Causes — most common first { #causes }
 

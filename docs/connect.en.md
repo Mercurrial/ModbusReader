@@ -34,10 +34,7 @@ by itself and shows the reason.
 
 ## Adapter
 
-Any USB-to-RS-485 adapter that the system sees as a COM port will do. The
-most common ones use FTDI, CP210x (Silicon Labs) or CH340/CH341 chips. The
-driver comes from the chip vendor; Windows 10/11 and Linux usually already
-have it.
+Choose a [USB to RS-485 adapter](modbus/rs485/adapters.md) with automatic direction control for two-wire operation. Install the vendor's driver if the system does not show a serial port. Check the instrument's [interface type](modbus/rs485/interfaces.md) before wiring it.
 
 How to find the port:
 
@@ -71,36 +68,19 @@ the sniffer and the emulator cannot open it.
 
 ## RS-485 wiring
 
-RS-485 is a two-wire, half-duplex line on which the master polls up to 32
-devices one after another (more with modern transceivers).
+Isolate bench power and compare the adapter and device pinouts. Vendors use different A/B conventions. Match [D1 and D0](modbus/rs485/polarity.md) using the manuals and keep both on one twisted pair.
 
 ```text
-  PC                        Device 1            Device 2 (last)
- +-------------+            +----------+        +----------+
- | USB-RS485 A |------------| A        |--------| A        |---+
- |             |            |          |        |          |   R  120 Ω
- |           B |------------| B        |--------| B        |---+  (terminator)
- |         GND |------------| GND      |--------| GND      |
- +-------------+            +----------+        +----------+
-   A and B — twisted pair, GND — common ground
+              adapter       device 1      device 2
+D1        +------o-------------o-------------o------+
+         LT                                        LT
+D0        +------o-------------o-------------o------+
+Common           o-------------o-------------o
 ```
 
-- **A to A, B to B.** Vendors name the lines differently: `A/B`, `D+/D−`,
-  `485+/485−`, and sometimes A and B are swapped relative to the standard. If
-  the device stays silent with correct settings — **swap A and B**, it is
-  harmless.
-- **A common ground (GND)** between the adapter and the devices. Without it
-  the line may work on the desk and fail on site.
-- **Twisted pair** for A/B, a daisy-chain bus from device to device, no long
-  stubs and no star.
-- **A 120 Ω terminator** between A and B at both ends of a long line (tens of
-  metres and up, or high baud rates). A short cable on a desk usually does
-  not need it. The symptom of trouble is CRC errors in the line statistics.
-
-!!! warning "Power is separate"
-    An RS-485 line carries no power. The device has its own supply; do not
-    tie different power supplies together through the interface GND unless
-    the device documentation says so.
+- LT marks [termination](modbus/rs485/termination.md) at the two physical ends. Check built-in switches before adding resistors.
+- Route a [trunk with short stubs](modbus/rs485/topology.md). Choose [cable](modbus/rs485/cable.md) for the distance and speed.
+- Check [Common and shield connections](modbus/rs485/isolation.md) against the site design and port isolation. Avoid joining separate supply returns without a wiring diagram.
 
 ## Link settings
 

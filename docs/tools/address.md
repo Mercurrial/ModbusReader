@@ -1,20 +1,23 @@
 ---
 seo_title: Перевод адресов Modbus 40001 ↔ 0x0000 онлайн — holding, input, coils
-description: Онлайн-перевод адресов регистров Modbus — нотация Modicon 40001, 30001, 10001 в адрес протокола с нуля и обратно, hex и dec, номер с единицы, функции чтения и записи для каждой таблицы.
+description: Перевод адресов Modbus из нотации Modicon 40001, 30001 и 10001 в смещение и обратно. Нумерация с нуля и единицы, hex и dec, функции чтения и записи.
 ---
 
 # Адреса 40001 ↔ 0x0000
 
-Введите адрес так, как он написан в паспорте прибора, — `40001`, `30010`,
-`0x0010`, `10h` или `16`. Пятизначный адрес от 10001 и шестизначный
-программа поймёт как нотацию Modicon сама. Остальное — `16`, `0x10`, `10h` —
-считается адресом протокола с нуля; для него выберите таблицу.
+Выберите **Modicon** для обозначений `00001`, `30001` или `40001`. Для адреса с нуля, например десятичного `40001` или `0x0010`, выберите **Смещение** и укажите таблицу. В режиме «Авто» допустимые пяти- и шестизначные обозначения считаются нотацией Modicon.
 
-<div class="mbt ym-hide-content" markdown>
+<div class="mbt ym-hide-content">
+<label for="mbt-addr-mode">Формат адреса</label>
+<select id="mbt-addr-mode" class="mbt-input">
+<option value="auto">Авто</option>
+<option value="ref">Modicon</option>
+<option value="offset">Смещение</option>
+</select>
 <label for="mbt-addr-in">Адрес</label>
 <div class="mbt-row">
 <input id="mbt-addr-in" class="mbt-input" type="text" value="40001" spellcheck="false" autocomplete="off">
-<select id="mbt-addr-table" class="mbt-input mbt-narrow">
+<select aria-label="Область" id="mbt-addr-table" class="mbt-input mbt-narrow">
 <option value="holding" selected>Holding (4x)</option>
 <option value="input">Input (3x)</option>
 <option value="coil">Coils (0x)</option>
@@ -23,6 +26,8 @@ description: Онлайн-перевод адресов регистров Modbu
 </div>
 <div id="mbt-addr-out" class="mbt-out"></div>
 </div>
+
+[Прочитать два регистра на стенде](../examples/lab.md#read) · [Собрать запрос](builder.md)
 
 ## Почему 40001 — это адрес 0
 

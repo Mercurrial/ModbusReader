@@ -1,11 +1,11 @@
 ---
 seo_title: Online Modbus tools — CRC calculator, FLOAT converter, 40001 addresses
-description: Free online tools for Modbus RTU — CRC16 calculator with a frame decoder, FLOAT/INT32 to registers converter in every byte order, 40001 ↔ 0x0000 address converter. They run in your browser.
+description: Build Modbus RTU requests, verify CRC and LRC, decode TCP packets, convert register addresses and FLOAT values and estimate polling time in your browser.
 ---
 
 # Online tools
 
-These three tools process frames, register values and addresses locally in your browser.
+These tools process frames, register values and addresses locally in your browser.
 
 <div class="grid cards" markdown>
 
@@ -30,8 +30,24 @@ These three tools process frames, register values and addresses locally in your 
     Modicon notation, zero-based protocol address, one-based number, hex and
     decimal, read and write functions.
 
+-   :material-code-braces: [**RTU frame builder**](builder.md)
+
+    ---
+
+    Build a read or write request and copy it with its CRC.
+
+-   :material-format-letter-case: [**LRC calculator**](lrc.md)
+
+    ---
+
+    Compute an LRC or verify a complete Modbus ASCII line.
+
+-   :material-timer-outline: [**RTU polling time**](timing.md)
+
+    ---
+
+    Calculate t1.5, t3.5 and the number of polls per second.
+
 </div>
 
-ModbusReader does all of this itself: it computes CRCs, lays values out over
-registers and shows addresses in a readable form. The tools help when the app
-is not at hand — or to find out why another program shows an odd value.
+[Try the virtual lab](../examples/lab.md)

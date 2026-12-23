@@ -14,6 +14,8 @@ names in. Command reference: [Macros](../guide/macros.md).
     project "Heater power" has a scale of 0.1, so below it is multiplied by
     0.1 by hand.
 
+[Download the practice project and two macros for offline testing](automation/macros.md).
+
 ## Readings into a table
 
 Every 5 seconds — a row with every register of the map. After an hour — a
@@ -134,43 +136,18 @@ for i in range(60):
 
 ## Finding registers without documentation
 
-Read addresses 0…99 in a row as `UINT16` and record every one that answered.
-These addresses are not in the map, so the type is given explicitly. No
-answer or an exception — the address is skipped.
+Use the [scanner in Registers mode](../guide/scanner.md) to find responding addresses. Read known addresses with an explicit type in a macro. For example, on the [practice server](automation/index.md) offset 2 holds the integer setpoint.
 
 ```python
-for addr in range(100):
-    try:
-        v = read(addr, "UINT16")
-    except RuntimeError:
-        continue
-    record({"address": hex(addr), "value": v, "hex": hex(v)})
-log("done")
+raw = read(2, "UINT16")
+record(address=2, raw=raw, setpoint=round(raw * 0.1, 1))
 ```
-
-Input registers work the same with the prefix: `read("IR " + str(addr), "UINT16")`.
-For a quick overview there is also the [scanner](../guide/scanner.md) in
-Registers mode.
 
 ## Retry on a link glitch
 
-A wrapper that retries a read a few times before giving up — for long tests
-on a noisy line.
+If a read fails, export the rows collected so far and find the script line in the log. Check the connection and repeat the read separately. Before repeating a write, read back the value first. The device may have applied the command before the reply was lost.
 
-```python
-def read_retry(name, tries=3):
-    for k in range(tries):
-        try:
-            return read(name)
-        except RuntimeError:
-            log("no answer", name, "attempt", k + 1)
-            wait(0.5)
-    return None
-
-for i in range(10):
-    record({"#": i, "temperature": read_retry("Temperature")})
-    wait(1)
-```
+Try [watch.py](automation/macros.md#watch) to monitor changes with a fixed number of attempts.
 
 ## A recipe: a sequence of writes
 

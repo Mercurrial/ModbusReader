@@ -350,3 +350,103 @@ def _recv_exact(sock, n, timeout=2.0):
             break
         buf += chunk
     return buf
+
+
+def test_site_lab_project_on_loopback(monkeypatch):
+    """The downloadable project must reproduce the published TCP packets."""
+    from pathlib import Path
+    from core import datatypes, formats
+
+    path = Path(__file__).resolve().parents[1] / "docs" / "examples" / "lab.mbproj"
+    project = formats.load_project(str(path))
+    conn = project["connection"]
+    assert (conn["host"], conn["tcp_port"], conn["slave_id"]) == (HOST, 1502, 1)
+    monkeypatch.setattr(datatypes, "_ORDERS", datatypes.get_orders())
+    datatypes.configure_orders(conn)
+    store = sc.SlaveStore.from_registers(project["profile"]["registers"])
+    for delay in (0, 1500):
+        srv = _start(store=store, sid=1, delay_ms=delay)
+        try:
+            with socket.create_connection((HOST, srv.port), timeout=2) as client:
+                client.settimeout(conn["timeout"] / 1000)
+                for count, reply in [(3, "00 01 00 00 00 03 01 83 02"),
+                                     (2, "00 01 00 00 00 07 01 03 04 41 C4 CC CD")]:
+                    if delay and count == 3:
+                        continue
+                    client.sendall(bytes.fromhex("00 01 00 00 00 06 01 03 00 00 00") + bytes([count]))
+                    if delay:
+                        with pytest.raises(socket.timeout):
+                            client.recv(1)
+                        client.settimeout(3)
+                    expected = bytes.fromhex(reply)
+                    with client.makefile("rb") as stream:
+                        assert stream.read(len(expected)) == expected
+        finally:
+            _stop(srv)
+
+
+def test_site_automation_bench(monkeypatch):
+    """Run both downloadable macros alongside a second Modbus TCP client."""
+    from pathlib import Path
+    from core import datatypes, formats
+    from core.macro_engine import MacroRunner
+    from core.modbus_core import ModbusCore
+
+    root = Path(__file__).resolve().parents[1] / "docs" / "examples" / "automation"
+    project = formats.load_project(str(root / "bench.mbproj"))
+    conn = project["connection"]
+    regs = project["profile"]["registers"]
+    assert (conn["host"], conn["tcp_port"], conn["slave_id"]) == (HOST, 1502, 1)
+    assert regs[1]["scale"] == 0.1
+    monkeypatch.setattr(datatypes, "_ORDERS", datatypes.get_orders())
+    datatypes.configure_orders(conn)
+    srv = _start(store=sc.SlaveStore.from_registers(regs), sid=1)
+    core = ModbusCore()
+
+    def run_macro(name, on_wait=None):
+        code = (root / "macros" / name).read_text(encoding="utf-8")
+        for page in ("macros.md", "macros.en.md"):
+            assert code in (root / page).read_text(encoding="utf-8")
+        runner = MacroRunner(code, core, regs)
+        if on_wait:
+            runner.api_wait = on_wait
+        rows, done = [], []
+        runner.sig_row.connect(rows.append)
+        runner.sig_finished.connect(lambda ok, msg: done.append((ok, msg)))
+        runner.run()
+        assert done and done[0][0], done
+        return rows
+
+    client = None
+    try:
+        core.setup_connection(dict(conn, tcp_port=srv.port), 1)
+        core.start()
+        deadline = time.monotonic() + 5
+        while not core.is_running and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert core.is_running
+        client = _master(srv)
+        assert client.read_holding_registers(0, 3, device_id=1).registers == [0x41C4, 0xCCCD, 250]
+        assert client.read_holding_registers(0, 4, device_id=1).exception_code == 2
+        rows = run_macro("check.py")
+        assert [r["sample"] for r in rows] == list(range(1, 6))
+        assert all((r["temperature"], r["setpoint"], r["status"]) == (24.6, 25, "OK") for r in rows)
+
+        # Inject the client write between the initial read and the first sample.
+        def change_setpoint(seconds):
+            assert seconds == 0.5
+            assert client.write_register(2, 260, device_id=1).outcome == "ok"
+
+        change, = run_macro("watch.py", change_setpoint)
+        assert (change["event"], change["before"], change["after"]) == ("CHANGE", 250, 260)
+        assert client.read_holding_registers(2, 1, device_id=1).registers == [260]
+        assert all(r["status"] == "CHECK" for r in run_macro("check.py"))
+        assert client.write_register(2, 250, device_id=1).outcome == "ok"
+        steady, = run_macro("watch.py", lambda seconds: None)
+        assert steady["event"] == "UNCHANGED" and steady["after"] == 250
+    finally:
+        if client:
+            client.close()
+        core.stop()
+        _stop(srv)
+        assert core.wait(5000)
