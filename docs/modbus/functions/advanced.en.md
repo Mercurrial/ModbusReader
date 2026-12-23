@@ -61,4 +61,4 @@ count. Each record contains ID, length and value bytes. For example,
 with the returned Next Object ID.
 
 [All functions](index.md) · [Modbus overview](../index.md) ·
-[Application Protocol V1.1b3, ``6.7–6.10, 6.13–6.21](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=20)
+[Application Protocol V1.1b3, §§6.7–6.10, 6.13–6.21](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=20)

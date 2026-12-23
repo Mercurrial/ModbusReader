@@ -268,7 +268,7 @@ travels on to SCADA or OPC UA through a gateway.
 
 1. **Find the Modbus section of the device manual**: the default address,
    baud rate, parity and the register map.
-2. **Connect:** to RS-485 through a USB-RS-485 adapter (A to A, B to B), to a
+2. **Connect:** to RS-485 through a USB-RS-485 adapter using the [D1/D0 pinout](rs485/polarity.md), to a
    networked device by its IP address. Details —
    [Connecting to a device](../connect.md).
 3. **Read one register** from the map, say with function 03. An answer means

@@ -41,4 +41,4 @@ silent intervals to separate binary frames, eight data bits and a CRC.
 If a hex dump starts with `3A 30 31 30 33`, you are seeing the characters
 `:0103`. Check the selected mode at both ends.
 
-[Modbus overview](index.md) · [Serial Line V1.02, `2.5.2 and Appendix B](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=16)
+[Modbus overview](index.md) · [Serial Line V1.02, §2.5.2 and Appendix B](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=16)

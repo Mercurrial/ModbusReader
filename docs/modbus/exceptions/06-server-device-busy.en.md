@@ -19,4 +19,4 @@ The server is processing a long programming command. **Retry the current request
 
 With [05 Acknowledge](05-acknowledge.md) the current operation has already been accepted. Check its status.
 
-[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

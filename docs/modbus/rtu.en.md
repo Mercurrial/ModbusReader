@@ -33,7 +33,7 @@ offset may have different meanings. Use an isolated simulator to study
 this example. Check the result using individual reads. Never infer
 success from silence. In [TCP](tcp.md) verify Unit ID handling separately.
 
-[Serial Line V1.02, ``2.1–2.4](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=10)
+[Serial Line V1.02, §§2.1–2.4](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=10)
 
 ## The Modbus RTU frame { #frame }
 

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urljoin
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,29 @@ def check_examples(docs):
         raise ValueError("Lab temperature must encode to 41C4 CCCD in ABCD order")
 
 
+def check_downloads(site, docs):
+    """Both languages link to the same project and macro files."""
+    pages = {
+        "examples/lab/": ["examples/lab.mbproj"],
+        "examples/automation/": ["examples/automation/bench.mbproj"],
+        "examples/automation/macros/": [
+            "examples/automation/macros/check.py", "examples/automation/macros/watch.py",
+        ],
+    }
+    for route, downloads in pages.items():
+        for path in downloads:
+            if (site / path).read_bytes() != (docs / path).read_bytes():
+                raise ValueError(f"{path}: published download differs from source")
+        for prefix in ("", "en/"):
+            page = site / prefix / route / "index.html"
+            html = page.read_text("utf-8")
+            links = {urljoin(ORIGIN + prefix + route, href)
+                     for href in re.findall(r'<a [^>]*href="([^"]+)"', html)}
+            for path in downloads:
+                if ORIGIN + path not in links:
+                    raise ValueError(f"{page}: missing download link to {path}")
+
+
 def check_site(site):
     sitemap = (site / "sitemap.xml").read_bytes()
     if gzip.decompress((site / "sitemap.xml.gz").read_bytes()) != sitemap:
@@ -42,6 +66,7 @@ def check_site(site):
     expected = set()
     docs = ROOT / "docs"
     check_examples(docs)
+    check_downloads(site, docs)
     for src in docs.rglob("*.md"):
         if src.name in PRIVATE:
             continue

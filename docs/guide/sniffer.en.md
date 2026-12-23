@@ -7,7 +7,7 @@ description: How to eavesdrop on the traffic between a SCADA or PLC and Modbus R
 
 The **Sniffer** (++ctrl+5++) listens to an RS-485 line and shows every frame
 between **someone else's** master (a SCADA, PLC, HMI) and the devices. It
-**never transmits a single byte** — the line works as usual.
+**never transmits a single byte**. Account for the electrical load of the adapter.
 
 ![Sniffer: time, device address, function, frame kind, data and CRC](../images/en/sniffer.png)
 
@@ -17,8 +17,7 @@ The sniffer needs **its own adapter**, wired to the same A/B pair in parallel
 with the line. A port that this app is polling cannot be opened by the
 sniffer: a port has exactly one owner.
 
-1. Wire a second USB-to-RS-485 adapter to the line (A to A, B to B, GND to
-   GND).
+1. With bench power isolated, connect the second adapter using the [D1/D0](../modbus/rs485/polarity.md) and [Common](../modbus/rs485/isolation.md) pinouts. Mid-bus, check that the adapter does not add a third [termination](../modbus/rs485/termination.md).
 2. Open **Sniffer**, pick this adapter's **port** and the **baud rate** of
    the line. Parity and stop bits come from **Settings → Connection**.
 3. Press **Listen**.

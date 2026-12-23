@@ -97,4 +97,4 @@ CRC.
 - [Функции Modbus](../functions/index.md) — что и как запрашивать.
 - [Протокол Modbus](../index.md) · [Решение проблем](../../troubleshooting.md)
 
-[Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=47)
+[Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=47)

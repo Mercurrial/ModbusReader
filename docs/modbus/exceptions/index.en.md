@@ -76,4 +76,4 @@ an address beyond the map or an invalid read quantity.
 
 [Function codes](../functions/index.md) · [Modbus protocol](../index.md)
 
-[Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=47)
+[Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=47)

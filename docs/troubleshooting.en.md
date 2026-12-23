@@ -13,8 +13,8 @@ The log says "Timeout", the **No answer** counter in the statistics grows.
    into another USB socket.
 2. Do **baud rate, parity, stop bits** and the **device address** match the
    device settings?
-3. Swap the **A and B** wires.
-4. Is there a **common ground** (GND)?
+3. Check [D1/D0 polarity](modbus/rs485/polarity.md) against both manuals.
+4. Verify [Common and isolation](modbus/rs485/isolation.md) against the wiring diagram.
 5. Don't know the address or baud rate — the [scanner](guide/scanner.md).
 
 The full checklist: [Debugging a line](examples/line-debugging.md).

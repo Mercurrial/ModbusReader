@@ -34,7 +34,7 @@ description: Разбор Modbus RTU по байтам. Формат запро�
 Результат проверяют индивидуальным чтением. Молчание не подтверждает
 успех записи. В [TCP](tcp.md) правила обработки Unit ID проверяют отдельно.
 
-[Serial Line V1.02, ``2.1–2.4](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=10)
+[Serial Line V1.02, §§2.1–2.4](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=10)
 
 ## Кадр Modbus RTU { #frame }
 

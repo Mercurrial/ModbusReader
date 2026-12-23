@@ -19,4 +19,4 @@ description: Что означает исключение Modbus 06 или Slave
 
 При [05 Acknowledge](05-acknowledge.md) текущая команда уже принята. Дальше проверяют её статус.
 
-[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

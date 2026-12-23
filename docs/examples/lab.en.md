@@ -66,4 +66,6 @@ compare with the polled temperature. Keep the project codec set to ABCD.
    from waiting for a response on an open connection.
 4. Disconnect and restart the simulator with zero delay.
 
-[All examples](index.md) · [Modbus Application Protocol V1.1b3, ``6.3, 7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=15)
+Next, [add a setpoint, run a macro and connect an external client](automation/index.md) with the second practice project.
+
+[All examples](index.md) · [Modbus Application Protocol V1.1b3, §§6.3, 7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=15)

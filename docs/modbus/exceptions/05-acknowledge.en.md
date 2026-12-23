@@ -19,4 +19,4 @@ The server **accepted the programming command** and is still working. This inter
 
 If a previous command is keeping the server busy, see [06 Busy](06-server-device-busy.md).
 
-[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

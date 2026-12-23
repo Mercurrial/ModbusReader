@@ -41,4 +41,4 @@ ASCII  :010300000002FA<CR><LF>
 данные идут восьмибитными байтами и проверяются CRC. Если в журнале hex
 видно `3A 30 31 30 33`, это начало строки `:0103`. Проверьте режим обоих концов.
 
-[Обзор Modbus](index.md) · [Serial Line V1.02, `2.5.2 и приложение B](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=16)
+[Обзор Modbus](index.md) · [Serial Line V1.02, §2.5.2 и приложение B](https://www.modbus.org/file/secure/modbusoverserial.pdf#page=16)

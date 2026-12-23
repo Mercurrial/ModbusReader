@@ -9,13 +9,18 @@ Start with the [Modbus lab](lab.md) or try the [demo project](../quickstart.md#n
 
 <div class="grid cards" markdown>
 
+-   :material-lan-connect:{ .lg .middle } [**Programming and integrations**](automation/index.md)
+
+    ---
+
+    Download a project and two Python macros. Connect an external client to the simulator and verify setpoint changes.
+
 -   :material-language-python:{ .lg .middle } [**Macro examples**](macros.md)
 
     ---
 
     A setpoint sweep waiting for stabilisation, checking against a reference,
-    readings into a table, waiting for an event with a timeout, finding
-    registers without documentation.
+    readings into a table, waiting for an event with a timeout and reading by address.
 
 -   :material-monitor-dashboard:{ .lg .middle } [**Testing a SCADA with the emulator**](test-scada.md)
 

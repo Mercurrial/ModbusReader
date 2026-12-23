@@ -153,6 +153,8 @@ plugins:
             Протокол Modbus: Modbus protocol
             Функции: Functions
             Исключения: Exceptions
+            Линия RS-485: RS-485 wiring
+            Программирование и интеграции: Programming and integrations
             Руководство: User guide
             Примеры: Examples
             Онлайн-инструменты: Online tools
@@ -196,6 +198,14 @@ nav:
       - modbus/rtu.md
       - modbus/ascii.md
       - modbus/rs485.md
+      - Линия RS-485:
+          - modbus/rs485/termination.md
+          - modbus/rs485/topology.md
+          - modbus/rs485/cable.md
+          - modbus/rs485/isolation.md
+          - modbus/rs485/polarity.md
+          - modbus/rs485/adapters.md
+          - modbus/rs485/interfaces.md
       - modbus/crc.md
       - modbus/tcp.md
       - modbus/rtu-over-tcp.md
@@ -241,6 +251,10 @@ nav:
   - Примеры:
       - examples/index.md
       - examples/lab.md
+      - Программирование и интеграции:
+          - examples/automation/index.md
+          - examples/automation/macros.md
+          - examples/automation/clients.md
       - examples/macros.md
       - examples/test-scada.md
       - examples/datasheet-import.md

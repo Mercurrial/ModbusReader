@@ -66,4 +66,6 @@ TCP RX 00 01 00 00 00 07 01 03 04 41 C4 CC CD
    прекращает уже открытый сеанс. Оба случая отличаются от ожидания ответа.
 4. Отключитесь и перезапустите эмулятор с задержкой 0 мс.
 
-[Все примеры](index.md) · [Modbus Application Protocol V1.1b3, ``6.3, 7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=15)
+Дальше можно [добавить уставку, запустить макрос и подключить внешний клиент](automation/index.md) во втором учебном проекте.
+
+[Все примеры](index.md) · [Modbus Application Protocol V1.1b3, §§6.3, 7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=15)

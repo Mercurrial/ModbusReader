@@ -1,0 +1,41 @@
+{
+  "format": "modbusreader.project",
+  "version": 1,
+  "name": "ModbusReader Automation",
+  "connection": {
+    "transport": "tcp",
+    "host": "127.0.0.1",
+    "tcp_port": 1502,
+    "slave_id": 1,
+    "timeout": 500,
+    "retry_count": 1,
+    "order_float": "ABCD",
+    "order_short": "AB"
+  },
+  "profile": {
+    "format": "modbusreader.profile",
+    "version": 2,
+    "name": "ModbusReader Automation",
+    "registers": [
+      {
+        "addr": 0,
+        "name": "Temperature",
+        "type": "FLOAT",
+        "length": 2,
+        "rw": "R",
+        "unit": "°C",
+        "default": "24.6"
+      },
+      {
+        "addr": 2,
+        "name": "Setpoint",
+        "type": "UINT16",
+        "length": 1,
+        "rw": "RW",
+        "default": "250",
+        "scale": 0.1,
+        "unit": "°C"
+      }
+    ]
+  }
+}

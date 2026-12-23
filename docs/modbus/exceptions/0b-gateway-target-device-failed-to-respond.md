@@ -19,4 +19,4 @@ description: Что делать при Gateway Target Device Failed to Respond 
 
 При [ошибке 0A](0a-gateway-path-unavailable.md) проверку начинают с доступности самого маршрута.
 
-[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

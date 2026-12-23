@@ -38,6 +38,7 @@ tld_auto.json
 !examples/demo.mbproj
 !examples/demo_en.mbproj
 !docs/examples/lab.mbproj
+!docs/examples/automation/bench.mbproj
 
 # ── design hand-off bundles and dev dumps ────────────────────────
 modbusreader/

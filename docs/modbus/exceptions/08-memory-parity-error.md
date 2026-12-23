@@ -19,4 +19,4 @@ description: Как отличить ошибку памяти Modbus 08 от о
 
 Ошибки [чётности порта](../rtu.md#serial) и [CRC](../crc.md) относятся к передаче кадра. Изменение 8E1 на 8N1 не восстанавливает файл.
 
-[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

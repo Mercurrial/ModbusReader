@@ -62,4 +62,4 @@ description: Справочник функций Modbus 07, 08, 11, 12, 17, 20�
 При признаке `FF` запросите следующую часть с возвращённого номера объекта.
 
 [Все функции](index.md) · [Протокол Modbus](../index.md) ·
-[Application Protocol V1.1b3, ``6.7–6.10, 6.13–6.21](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=20)
+[Application Protocol V1.1b3, §§6.7–6.10, 6.13–6.21](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=20)

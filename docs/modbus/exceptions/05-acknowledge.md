@@ -19,4 +19,4 @@ description: Почему сервер Modbus отвечает исключен�
 
 Если сервер занят предыдущей операцией и просит повторить запрос позже, см. [06 Busy](06-server-device-busy.md).
 
-[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

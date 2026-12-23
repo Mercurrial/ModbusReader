@@ -10,13 +10,14 @@ own program — when there is no device. ModbusReader as the
 [emulator](../guide/slave.md) answers the master as a device would, from the
 register map.
 
+For Modbus TCP, use the [downloadable project and write test](automation/clients.md). The steps below cover Modbus RTU.
+
 ## What you need
 
 - **The device register map** — from its datasheet ([import from
   Excel](datasheet-import.md)), or the demo project to try things out.
 - **A link between the master and the emulator:**
-    - the master is on **another PC** or is a controller — two USB-to-RS-485
-      adapters wired A–A, B–B, GND–GND;
+    - for two physical RS-485 ports, match [D1, D0](../modbus/rs485/polarity.md) and [Common](../modbus/rs485/isolation.md) using both manuals.
     - the master is on **this same PC** — a pair of virtual COM ports:
       whatever is written into one comes out of the other.
 

@@ -19,4 +19,4 @@ The gateway reports that it received no answer from the target. The TCP client r
 
 For [exception 0A](0a-gateway-path-unavailable.md), check path availability first.
 
-[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

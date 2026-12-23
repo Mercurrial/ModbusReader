@@ -19,4 +19,4 @@ description: Что означает код исключения Modbus 04, ка
 
 При [06 Busy](06-server-device-busy.md) сервер сообщает о временной занятости. Для 04 ожидание само по себе не устраняет причину.
 
-[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

@@ -12,6 +12,8 @@ device does not exist yet, is far away, or is too precious to risk.
 
 ![Emulator: served registers, their values, read and write counters, the request log](../images/en/slave.png)
 
+[Connect an external client](../examples/automation/clients.md) with a sample project, tag settings and a write test.
+
 ## Starting
 
 1. Open a register map (or a project) — the emulator answers with its
@@ -27,7 +29,7 @@ device does not exist yet, is far away, or is too precious to risk.
 A port has exactly one owner: if this port is being polled, the emulator
 will not start (and vice versa). To test **this app's own** master over a
 COM port you need two ports (over the network [one computer](#tcp) is
-enough): two adapters with a null-modem link, or a pair of virtual COM
+enough): two [RS-485 adapters](../modbus/rs485/polarity.md), two RS-232 ports with a null-modem cable or a pair of virtual COM
 ports (for example, [com0com](https://com0com.sourceforge.net/)) and a second
 copy of ModbusReader. Step by step: [Testing a SCADA with the
 emulator](../examples/test-scada.md).
@@ -41,9 +43,7 @@ RS-485 ↔ Ethernet converter in transparent mode.
 
 - **TCP port** — 502 by default on Windows and 1502 on Linux and macOS (ports
   below 1024 need root there).
-- **Access**: **Whole network** — masters on other computers can connect;
-  **This PC only** — for testing without a network. If Windows asks about
-  network access, allow it, or masters on other computers will not connect.
+- Choose **This PC only** for local testing. For a separate device on an isolated test network, choose **Whole network** and restrict port access to the intended clients.
 - The status line shows where to connect ("Connect to: 192.168.1.5:502") and
   how many masters are connected — several at once are fine.
 - The emulator answers its own device address and also **unit IDs 0 and

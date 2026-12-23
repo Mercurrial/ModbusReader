@@ -19,4 +19,4 @@ The gateway could not allocate a path to the target. Misconfiguration or resourc
 
 If the path was available but the target did not answer, see [exception 0B](0b-gateway-target-device-failed-to-respond.md).
 
-[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

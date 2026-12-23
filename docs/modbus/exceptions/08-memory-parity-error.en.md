@@ -19,4 +19,4 @@ The server detected inconsistent data in its extended file area. This code appli
 
 [Serial parity](../rtu.md#serial) and [CRC](../crc.md) concern frame transmission. Changing 8E1 to 8N1 cannot restore a file.
 
-[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

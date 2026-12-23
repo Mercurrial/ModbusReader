@@ -19,4 +19,4 @@ description: Как разобрать ответ Modbus TCP 83 0A, провер
 
 Если путь выделен, но целевой прибор не ответил, см. [исключение 0B](0b-gateway-target-device-failed-to-respond.md).
 
-[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[Все коды исключений](index.md) · [Функции](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)

@@ -19,4 +19,4 @@ The server encountered an unrecoverable error while executing the operation. Old
 
 Compare [06 Busy](06-server-device-busy.md), where the server explicitly signals a temporary condition.
 
-[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, `7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
+[All exception codes](index.md) · [Functions](../functions/index.md) · [Modbus Application Protocol V1.1b3, §7](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=48)
