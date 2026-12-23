@@ -86,7 +86,7 @@ Adapter ports look like `/dev/cu.usbserial-…`. Settings live in
 
 ## Run from source
 
-You need Python 3.10 or newer.
+You need Python 3.12 or newer.
 
 === "Windows"
 

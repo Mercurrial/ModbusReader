@@ -697,6 +697,26 @@ def test_release_tool_writes_version_and_changelog(tmp_path):
     assert "## [26.10.1] — 2026-10-22" in c and c.count("[26.10.1]:") == 1
 
 
+def test_release_tool_validates_all_inputs_before_writing(tmp_path):
+    rel = _release_tool()
+    (tmp_path / "app").mkdir()
+    version = tmp_path / "app" / "version.py"
+    original = 'APP_VERSION = "26.10.4"\nRELEASE_DATE = "2026-10-28"\n'
+    version.write_text(original, encoding="utf-8")
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text("## [26.10.4] — 2026-10-28\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="CHANGELOG"):
+        rel.apply("26.11.0", "2026-11-23", root=str(tmp_path))
+    assert version.read_text(encoding="utf-8") == original
+
+    unreleased = "## [Не выпущено]\n\n- Новый выпуск.\n"
+    changelog.write_text(unreleased, encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="README.md"):
+        rel.apply("26.11.0", "2026-11-23", root=str(tmp_path))
+    assert changelog.read_text(encoding="utf-8") == unreleased
+    assert version.read_text(encoding="utf-8") == original
+
+
 def test_project_site_takes_the_version_from_the_app(tmp_path):
     """The site states the version search engines show (schema.org); it is
     read from app/version.py at build time, so a release cannot leave the

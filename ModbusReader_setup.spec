@@ -26,7 +26,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=['pyi_splash'],  # The installed app uses its Qt splash.
     noarchive=False,
     optimize=0,
 )
@@ -34,7 +34,13 @@ a = Analysis(
 # Qt's software OpenGL (20 MB) and its PDF engine only made the download and
 # every install heavier.
 _UNUSED = ('opengl32sw.dll', 'qt6pdf.dll', 'qpdf.dll')
-a.binaries = [b for b in a.binaries if not any(u in b[0].lower() for u in _UNUSED)]
+# Qt links to the Windows ICU APIs. A top-level copy discovered on PATH
+# can export a different ABI and shadow the system DLL at startup.
+_SYSTEM_ICU = {'icu.dll', 'icuin.dll', 'icuuc.dll'}
+a.binaries = [b for b in a.binaries
+              if not any(u in b[0].lower() for u in _UNUSED)
+              and b[0].lower() not in _SYSTEM_ICU
+              and not b[0].lower().startswith('icudt')]
 pyz = PYZ(a.pure)
 
 exe = EXE(

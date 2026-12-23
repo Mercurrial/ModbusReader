@@ -66,7 +66,15 @@ jobs:
         run: choco upgrade innosetup --no-progress -y
 
       - name: Tests
-        run: python -m pytest -q -p no:cacheprovider
+        run: >-
+          python -m pytest -q -p no:cacheprovider
+          --ignore=tests/test_welcome.py --ignore=tests/test_widgets_and_views.py
+
+      # These tests repeatedly restyle the entire QApplication. Give them a
+      # fresh Qt process so closed windows from the rest of the suite do not
+      # make the offscreen Windows run stall.
+      - name: Welcome and widget tests
+        run: python -m pytest -q -p no:cacheprovider tests/test_welcome.py tests/test_widgets_and_views.py
 
       - name: Build the programs
         run: python tools/build_installer.py --portable --only programs

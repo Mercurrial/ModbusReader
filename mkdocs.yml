@@ -17,11 +17,10 @@ site_author: Mercurrial
 repo_url: https://github.com/Mercurrial/ModbusReader
 repo_name: Mercurrial/ModbusReader
 edit_uri: edit/main/docs/
-# The footer of every page, the home page included. SignPath Foundation wants
-# its notice on the homepage; the English pages carry its exact wording.
+# Add the SignPath Foundation credit in both languages when signing is active.
 copyright: >-
   ModbusReader © 2026 Mercurrial · GNU GPL v3 ·
-  <a href="/code-signing/">Бесплатная подпись кода — SignPath.io, сертификат — SignPath Foundation</a>
+  <a href="/code-signing/">Проверка файлов и подпись кода</a>
 
 # docs/ also holds the README pictures and the engineering notes; only the
 # notes stay out of the site.
@@ -50,9 +49,8 @@ theme:
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
-  font:
-    text: Inter
-    code: JetBrains Mono
+  # Serve both typefaces from this site, without Google Fonts requests.
+  font: false
   palette:
     - media: "(prefers-color-scheme)"
       toggle:
@@ -87,6 +85,7 @@ theme:
     - toc.follow
 
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/extra.css
 
 extra_javascript:
@@ -125,7 +124,7 @@ plugins:
           site_name: ModbusReader
           copyright: >-
             ModbusReader © 2026 Mercurrial · GNU GPL v3 ·
-            <a href="/en/code-signing/">Free code signing provided by SignPath.io, certificate by SignPath Foundation</a>
+            <a href="/en/code-signing/">File verification and code signing</a>
           site_description: >-
             Free tool to commission and monitor Modbus RTU (RS-485) devices:
             register map, live trends, dashboard, bus scanner, sniffer,

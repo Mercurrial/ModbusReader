@@ -90,7 +90,7 @@ xattr -dr com.apple.quarantine /Applications/ModbusReader.app
 
 ## Запуск из исходного кода
 
-Нужен Python 3.10 или новее.
+Нужен Python 3.12 или новее.
 
 === "Windows"
 

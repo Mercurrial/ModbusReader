@@ -47,7 +47,7 @@ ModbusReader бесплатен и останется бесплатным. По
 
 ## Разработка
 
-Код — на [GitHub](https://github.com/Mercurrial/ModbusReader), Python 3.10+ и
+Код — на [GitHub](https://github.com/Mercurrial/ModbusReader), Python 3.12+ и
 PyQt6.
 
 ```bash

@@ -65,6 +65,18 @@ to keep in version control.
 
 ## Working with projects after 26.10.4
 
-Builds from `main` offer to save a new project as `Projects/Name/Name.mbproj`. Scripts go in `macros/` and result tables in `results/`. Opening another project with different connection settings stops polling. Watch values and chart history are cleared on a project change.
+The default path for new projects is `Projects/Name/Name.mbproj`. Scripts go
+in the adjacent `macros/` folder and result tables in `results/`. For a loose
+project file, the app creates a folder under `Projects/.project-data/` based
+on the file's full path. Open the macro file picker to see its location.
+To move a project, you can save it in a folder with the same name and move
+both data folders alongside it.
+
+If you used a development build, a loose project's data may still be in
+`Projects/Name/`. Open an existing script through the file picker or copy
+files to the new folder after checking which project they belong to.
+
+Opening a project with different connection settings stops polling. A
+project change also clears watch values and chart history.
 
 To check a hand-built map, dashboard and scripts, run `python tools/check_project.py "path/to/project.mbproj"` from the source tree. [Format guide and examples](https://github.com/Mercurrial/ModbusReader/blob/main/AI_GUIDE.md).

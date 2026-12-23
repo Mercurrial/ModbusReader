@@ -21,9 +21,10 @@ Each project has a folder of its own in the root — ``Projects/<project>/``
 with ``macros/`` and ``results/`` — so its macros and the tables they make
 are found next to it, not wherever the last dialog happened to point. A
 project saved anew lives inside that folder (``<project>/<project>.mbproj``);
-one that already sits elsewhere stays where it is and gets the folder in the
-root by its name.
+loose project keeps its file where it is and gets a data folder keyed by its
+path, so projects with the same name have independent macros and results.
 """
+import hashlib
 import os
 import shutil
 import sys
@@ -83,16 +84,18 @@ MACROS, RESULTS = "macros", "results"
 
 
 def project_home(project_path: str) -> str:
-    """The folder of the project in *project_path*: the one it sits in when
-    that folder bears its name, else ``<root>/<project name>``. No project
-    — the root itself."""
+    """Use a self-contained project's folder, or a path-specific data folder."""
     if not project_path:
         return projects_dir()
-    folder, name = os.path.split(os.path.abspath(project_path))
+    path = os.path.realpath(project_path)
+    folder, name = os.path.split(path)
     stem = os.path.splitext(name)[0]
-    if os.path.basename(folder) == stem:
+    if os.path.normcase(os.path.basename(folder)) == os.path.normcase(stem):
         return folder
-    return os.path.join(projects_dir(), stem)
+    # The old name-only folders could already contain files from several
+    # projects, so there is no reliable way to move their contents automatically.
+    key = hashlib.sha256(os.fsencode(os.path.normcase(path))).hexdigest()[:24]
+    return os.path.join(projects_dir(), ".project-data", key)
 
 
 def subfolder(project_path: str, which: str) -> str:
