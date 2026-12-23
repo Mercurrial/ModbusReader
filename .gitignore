@@ -12,8 +12,7 @@ env/
 # ── build output (PyInstaller) ───────────────────────────────────
 build/
 dist/
-# mkdocs build output (the project site, mkdocs.yml) and the fonts its
-# privacy plugin downloads
+# mkdocs build output (the project site, mkdocs.yml) and local cache
 site/
 .cache/
 
